@@ -1,0 +1,4337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anang &amp; Dinda — Kamera Sekali Pakai Anonim</title>
+
+  <!-- Google Fonts: Strictly 2 Font Families (Cormorant Garamond & Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- QRCode Generator Library untuk Kartu Meja QR -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+
+  <style>
+    /* ============================================================
+       Design Tokens: Alabaster Marble, Gold Foil & Botanical Floral
+       ============================================================ */
+    :root {
+      --bg-marble: #F1F3F1;
+      --surface-pearl: rgba(255, 255, 255, 0.82);
+      --surface-solid: #FFFFFF;
+      --ink-primary: #2B2F2E;
+      --ink-muted: #535C59;
+      --gold-foil: #B08D4F;
+      --gold-text: #836228;
+      --gold-grad: linear-gradient(135deg, #D2B376 0%, #9E7A3C 50%, #C7A463 100%);
+      --rose-alert: #A94B53;
+      --teal-sage: #315955;
+      --border-hairline: rgba(43, 47, 46, 0.15);
+
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-code: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      --text-sm: 0.8125rem;   /* 13px */
+      --text-base: 0.9375rem; /* 15px */
+      --text-lg: 1.0625rem;   /* 17px */
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      --shadow-pearl: 0 12px 36px rgba(43, 47, 46, 0.08), 0 2px 8px rgba(43, 47, 46, 0.04);
+      --shadow-polaroid: 0 10px 26px rgba(43, 47, 46, 0.13), 0 2px 6px rgba(43, 47, 46, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-marble);
+      background-attachment: fixed;
+      background-size: cover;
+      background-position: center;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--gold-foil);
+      outline-offset: 2px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       Botanical Watercolor Floral Corner Layers (Pointer-Events None)
+       ============================================================ */
+    .floral-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floral-cluster {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.94;
+      user-select: none;
+    }
+
+    .floral-left {
+      top: 12px;
+      left: -38px;
+      width: clamp(145px, 23vw, 290px);
+      height: auto;
+    }
+
+    .floral-right-top {
+      top: 18px;
+      right: -34px;
+      width: clamp(140px, 21vw, 265px);
+      height: auto;
+    }
+
+    .floral-right-bottom {
+      bottom: -26px;
+      right: -28px;
+      width: clamp(140px, 20vw, 250px);
+      height: auto;
+    }
+
+    @media (max-width: 640px) {
+      .floral-left {
+        left: -48px;
+        top: 26px;
+        width: 138px;
+        opacity: 0.72;
+      }
+      .floral-right-top {
+        right: -46px;
+        top: 32px;
+        width: 130px;
+        opacity: 0.72;
+      }
+      .floral-right-bottom {
+        right: -38px;
+        bottom: -28px;
+        width: 128px;
+        opacity: 0.68;
+      }
+    }
+
+    /* ============================================================
+       App Shell & Top Navigation Bar
+       ============================================================ */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), backdrop-filter 220ms var(--ease-out);
+    }
+
+    .top-bar.scrolled {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom-color: var(--border-hairline);
+    }
+
+    .top-bar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-monogram {
+      width: 22px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink-primary);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      position: relative;
+      padding: 6px 2px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 180ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background: var(--gold-grad);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 220ms var(--ease-out);
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab[aria-selected="true"] {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .nav-tab[aria-selected="true"]::after {
+      transform: scaleX(1);
+    }
+
+    .nav-tab.hidden-guest {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .nav-tabs {
+        gap: 12px;
+      }
+      .brand-name {
+        font-size: 1.16rem;
+      }
+    }
+
+    /* Main Content Container */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 6px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - 60px);
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* ============================================================
+       Signature Wedding Emblem Header (Matching Invitation Cover)
+       ============================================================ */
+    .wedding-emblem {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 0 14px;
+      gap: 4px;
+    }
+
+    .emblem-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .emblem-date-col {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--ink-primary);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      min-width: 34px;
+    }
+
+    .emblem-capsule {
+      width: 54px;
+      height: 80px;
+      flex-shrink: 0;
+    }
+
+    .emblem-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 4.2vw, 2.4rem);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.05;
+      margin-top: 2px;
+    }
+
+    .quota-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .quota-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quota-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      border: 1px solid rgba(131, 98, 40, 0.35);
+      transition: background 200ms var(--ease-out), opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .quota-dot.used {
+      background: transparent;
+      border-color: rgba(43, 47, 46, 0.35);
+      opacity: 0.55;
+    }
+
+    /* ============================================================
+       Frosted Pearl Card Surface (Zero Card-in-Card Nesting)
+       ============================================================ */
+    .pearl-panel {
+      background: var(--surface-pearl);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-pearl);
+    }
+
+    /* ============================================================
+       Tab 1: Camera Stage & Controls
+       ============================================================ */
+    .camera-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+      max-width: 460px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (min-width: 860px) {
+      .camera-stage {
+        max-width: 920px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+        gap: 28px;
+        align-items: center;
+      }
+    }
+
+    .viewfinder-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .viewfinder-frame {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 3 / 4;
+      background: #1C1E1D;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(43, 47, 46, 0.24);
+      box-shadow: 0 18px 40px rgba(43, 47, 46, 0.16);
+      transition: aspect-ratio 240ms var(--ease-out);
+    }
+
+    .viewfinder-frame.ratio-4-3 {
+      aspect-ratio: 4 / 3;
+    }
+
+    .viewfinder-frame.ratio-1-1 {
+      aspect-ratio: 1 / 1;
+    }
+
+    .viewfinder-frame.ratio-3-4 {
+      aspect-ratio: 3 / 4;
+    }
+
+    .viewfinder-frame.frame-polaroid {
+      background: #FAFAF8;
+      padding: 16px 16px 52px;
+      border-color: rgba(43, 47, 46, 0.14);
+      transition: aspect-ratio 240ms var(--ease-out), padding 220ms var(--ease-out), background-color 220ms var(--ease-out);
+    }
+
+    .viewfinder-frame.frame-sprocket {
+      background: #151716;
+      padding: 8px 34px;
+      border-color: rgba(43, 47, 46, 0.45);
+      transition: aspect-ratio 240ms var(--ease-out), padding 220ms var(--ease-out), background-color 220ms var(--ease-out);
+    }
+
+    .vf-inner-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1C1E1D;
+    }
+
+    .viewfinder-frame.frame-polaroid .vf-inner-stage {
+      box-shadow: inset 0 0 0 1px rgba(43, 47, 46, 0.12);
+    }
+
+    #cameraVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 180ms var(--ease-out);
+    }
+
+    #cameraVideo.mirrored {
+      transform: scaleX(-1);
+    }
+
+    /* Live optical & texture overlays mirroring Canvas export pipeline */
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .fx-mist {
+      backdrop-filter: blur(2.4px) brightness(1.07);
+      -webkit-backdrop-filter: blur(2.4px) brightness(1.07);
+      background: rgba(255, 246, 238, 0.08);
+      mix-blend-mode: screen;
+    }
+
+    .fx-mist.on {
+      opacity: 0.42;
+    }
+
+    .fx-halation {
+      backdrop-filter: blur(3px) saturate(1.35) brightness(1.08);
+      -webkit-backdrop-filter: blur(3px) saturate(1.35) brightness(1.08);
+      background: radial-gradient(circle at 50% 38%, rgba(255, 118, 56, 0.24) 0%, rgba(255, 76, 40, 0.12) 48%, rgba(255, 62, 34, 0.04) 100%);
+      mix-blend-mode: screen;
+    }
+
+    .fx-halation.soft {
+      opacity: 0.48;
+    }
+
+    .fx-halation.strong {
+      opacity: 0.82;
+    }
+
+    .fx-chroma {
+      background: linear-gradient(90deg, rgba(255, 48, 68, 0.28) 0%, rgba(255, 48, 68, 0) 18%, rgba(0, 224, 255, 0) 82%, rgba(0, 224, 255, 0.26) 100%);
+      box-shadow: inset 6px 0 12px -4px rgba(255, 48, 68, 0.42), inset -6px 0 12px -4px rgba(0, 224, 255, 0.38);
+      mix-blend-mode: screen;
+    }
+
+    .fx-chroma.on {
+      opacity: 1;
+    }
+
+    .fx-tilt-top,
+    .fx-tilt-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 32%;
+      pointer-events: none;
+      opacity: 0;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .fx-tilt-top {
+      top: 0;
+      mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+    }
+
+    .fx-tilt-bottom {
+      bottom: 0;
+      mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
+    }
+
+    .fx-tilt-top.on,
+    .fx-tilt-bottom.on {
+      opacity: 1;
+    }
+
+    .fx-grain {
+      background-repeat: repeat;
+      background-size: 160px 160px;
+      mix-blend-mode: overlay;
+    }
+
+    .fx-grain.subtle {
+      opacity: 0.28;
+    }
+
+    .fx-grain.heavy {
+      opacity: 0.58;
+    }
+
+    .fx-dust {
+      background-image:
+        radial-gradient(circle at 18% 24%, rgba(250, 245, 236, 0.65) 0 1.2px, transparent 1.6px),
+        radial-gradient(circle at 74% 16%, rgba(250, 245, 236, 0.5) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 42% 68%, rgba(24, 20, 18, 0.45) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 86% 79%, rgba(250, 245, 236, 0.55) 0 1.3px, transparent 1.8px),
+        radial-gradient(circle at 28% 84%, rgba(250, 245, 236, 0.42) 0 1px, transparent 1.4px),
+        linear-gradient(90deg, transparent 31.2%, rgba(255, 248, 236, 0.14) 31.3%, transparent 31.5%),
+        linear-gradient(90deg, transparent 69.4%, rgba(20, 18, 16, 0.12) 69.5%, transparent 69.65%);
+    }
+
+    .fx-dust.on {
+      opacity: 0.88;
+    }
+
+    .fx-lightleak {
+      mix-blend-mode: screen;
+    }
+
+    .fx-lightleak.amber {
+      opacity: 1;
+      background:
+        radial-gradient(ellipse 60% 95% at 0% 42%, rgba(255, 148, 54, 0.48) 0%, rgba(255, 92, 28, 0.2) 48%, transparent 80%),
+        radial-gradient(ellipse 46% 52% at 96% 88%, rgba(255, 188, 92, 0.26) 0%, transparent 72%);
+    }
+
+    .fx-lightleak.rose {
+      opacity: 1;
+      background:
+        radial-gradient(ellipse 56% 82% at 100% 24%, rgba(255, 108, 136, 0.44) 0%, rgba(255, 172, 120, 0.2) 50%, transparent 82%),
+        radial-gradient(ellipse 48% 58% at 6% 90%, rgba(242, 134, 152, 0.28) 0%, transparent 74%);
+    }
+
+    .fx-lightleak.burn {
+      opacity: 1;
+      background:
+        linear-gradient(90deg, rgba(255, 214, 132, 0.62) 0%, rgba(255, 84, 36, 0.46) 13%, rgba(196, 24, 42, 0.22) 28%, transparent 48%),
+        radial-gradient(ellipse 35% 70% at 8% 55%, rgba(255, 140, 50, 0.36) 0%, transparent 75%);
+    }
+
+    .fx-vignette.soft {
+      opacity: 1;
+      background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(18, 14, 10, 0.38) 100%);
+    }
+
+    .fx-vignette.heavy {
+      opacity: 1;
+      background: radial-gradient(circle at 50% 50%, transparent 28%, rgba(14, 10, 8, 0.72) 100%);
+    }
+
+    /* Polaroid & 35mm Film Strip live preview chrome */
+    .vf-polaroid-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #3A403E;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+    }
+
+    .viewfinder-frame.frame-polaroid .vf-polaroid-caption {
+      opacity: 1;
+    }
+
+    .vf-sprocket-rail {
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      width: 24px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .vf-sprocket-rail.left { left: 5px; }
+    .vf-sprocket-rail.right { right: 5px; }
+
+    .viewfinder-frame.frame-sprocket .vf-sprocket-rail {
+      display: flex;
+    }
+
+    .sprocket-hole {
+      width: 14px;
+      height: 20px;
+      border-radius: 3px;
+      background: #2C2F2E;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+    }
+
+    .sprocket-code {
+      position: absolute;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(210, 179, 118, 0.72);
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      pointer-events: none;
+      display: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .viewfinder-frame-lines {
+      position: absolute;
+      inset: 14px;
+      pointer-events: none;
+    }
+
+    .vf-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: rgba(255, 255, 255, 0.68);
+      border-style: solid;
+    }
+
+    .vf-corner.tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+    .vf-corner.tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+    .vf-corner.bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+    .vf-corner.br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+    .date-stamp-preview {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #F3E5C2;
+      text-shadow: 0 1px 6px rgba(24, 20, 12, 0.72);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), color 180ms var(--ease-out);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-stamp-preview.style-amber90 {
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #FF9A3C;
+      text-shadow: 0 0 6px rgba(255, 78, 18, 0.92), 0 0 14px rgba(255, 110, 24, 0.6);
+    }
+
+    .date-stamp-preview.style-redlab {
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #FF4A4A;
+      text-shadow: 0 0 6px rgba(196, 16, 30, 0.95), 0 0 14px rgba(255, 44, 44, 0.55);
+    }
+
+    .date-stamp-preview.hidden {
+      opacity: 0;
+    }
+    /* Film stock rail (swipeable on small screens, wrapped grid on wider viewports) */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      gap: 4px;
+      width: 100%;
+      max-width: 440px;
+      padding: 4px;
+      background: var(--surface-pearl);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 560px) {
+      .filter-strip {
+        flex-wrap: wrap;
+        justify-content: center;
+        overflow-x: visible;
+      }
+    }
+
+    .filter-option {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+      white-space: nowrap;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+    }
+
+    .filter-option:hover {
+      color: var(--ink-primary);
+    }
+
+    .filter-option[aria-pressed="true"] {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    /* Deck Kontrol Kamera */
+    .camera-controls {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .controls-section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ratio-group-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fx-mini-action {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--gold-text);
+      padding: 3px 6px;
+      border-radius: var(--radius-sm);
+      transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .fx-mini-action:hover {
+      background: rgba(176, 141, 79, 0.12);
+    }
+
+    .fx-mini-action.muted {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .fx-mini-action.muted:hover {
+      color: var(--ink-primary);
+      background: rgba(43, 47, 46, 0.06);
+    }
+
+    /* Clean underline tabs for optical vs texture controls */
+    .camera-deck-tabs {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .deck-tab {
+      position: relative;
+      padding: 6px 2px 9px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .deck-tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--gold-grad);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .deck-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .deck-tab[aria-selected="true"] {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .deck-tab[aria-selected="true"]::after {
+      transform: scaleX(1);
+    }
+
+    .fx-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .fx-panel.active {
+      display: flex;
+    }
+
+    .fx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 32px;
+    }
+
+    .fx-label {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .fx-seg {
+      display: inline-flex;
+      background: rgba(43, 47, 46, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .fx-seg-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .fx-seg-btn[aria-pressed="true"] {
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(43, 47, 46, 0.12);
+    }
+
+    .fx-select {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink-primary);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .fx-select:focus {
+      border-color: var(--gold-foil);
+      outline: none;
+    }
+
+    .fx-range-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: 58%;
+      max-width: 190px;
+    }
+
+    .fx-range {
+      flex: 1;
+      accent-color: var(--gold-foil);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .fx-range-val {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-primary);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .fx-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .fx-toggle-chip {
+      padding: 6px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.52);
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      text-align: center;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .fx-toggle-chip[aria-pressed="true"] {
+      background: rgba(49, 89, 85, 0.1);
+      border-color: rgba(49, 89, 85, 0.35);
+      color: var(--teal-sage);
+      font-weight: 600;
+    }
+
+    .fx-recipe-line {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.4;
+      min-height: 20px;
+    }
+
+    .vf-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 24px;
+      background: rgba(247, 248, 246, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 6;
+    }
+
+    .vf-overlay.visible {
+      display: flex;
+    }
+
+    .vf-overlay-title {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .vf-overlay-desc {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      max-width: 280px;
+    }
+
+    .ratio-strip {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .ratio-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .ratio-btn[aria-pressed="true"] {
+      border-color: var(--gold-foil);
+      color: var(--gold-text);
+      background: rgba(176, 141, 79, 0.1);
+    }
+
+    .utility-toggles {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .toggle-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 4px;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .toggle-item svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .toggle-item[aria-pressed="true"] {
+      color: var(--teal-sage);
+      background: rgba(49, 89, 85, 0.08);
+      border-color: rgba(49, 89, 85, 0.25);
+    }
+
+    .shutter-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .shutter-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shutter-count {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold-text);
+      line-height: 1;
+    }
+
+    .shutter-sub {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .shutter-button {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--gold-grad);
+      border: 4px solid var(--surface-solid);
+      box-shadow: 0 0 0 1.5px var(--gold-foil), 0 10px 24px rgba(131, 98, 40, 0.28);
+      transition: transform 120ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .shutter-button:hover:not(:disabled) {
+      transform: scale(1.04);
+    }
+
+    .shutter-button:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .shutter-button:disabled {
+      background: #C8CBC9;
+      box-shadow: 0 0 0 1px rgba(43, 47, 46, 0.2);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .upload-fallback-wrap {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .sync-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      min-height: 22px;
+    }
+
+    .sync-status-bar.ok {
+      color: var(--teal-sage);
+    }
+
+    .sync-status-bar.error {
+      color: var(--rose-alert);
+    }
+
+    /* ============================================================
+       Buttons & Inputs (Harmonized Wedding Palette)
+       ============================================================ */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      transition: background-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1B1E1D;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-grad);
+      color: #FFFFFF;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-primary);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--gold-foil);
+      background: #FFFFFF;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(169, 75, 83, 0.35);
+      background: rgba(169, 75, 83, 0.08);
+      color: var(--rose-alert);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .btn-danger:hover {
+      background: rgba(169, 75, 83, 0.14);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink-primary);
+      font-size: var(--text-sm);
+      transition: border-color 160ms var(--ease-out);
+    }
+
+    .field-input:focus {
+      border-color: var(--gold-foil);
+      outline: none;
+    }
+
+    /* ============================================================
+       Tab 2: Galeri Polaroid & Mode Cuci Film
+       ============================================================ */
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0 18px;
+    }
+
+    .gallery-title {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .gallery-subtitle {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .gallery-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--surface-pearl);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .gallery-filter-btn {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .gallery-filter-btn[aria-pressed="true"] {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 22px;
+      padding-bottom: 24px;
+    }
+
+    @media (max-width: 500px) {
+      .polaroid-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .polaroid-card {
+      background: #FFFFFF;
+      padding: 10px 10px 16px;
+      border-radius: 3px;
+      box-shadow: var(--shadow-polaroid);
+      border: 1px solid rgba(43, 47, 46, 0.08);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+    }
+
+    .polaroid-card:nth-child(odd) {
+      transform: rotate(-0.6deg);
+    }
+
+    .polaroid-card:nth-child(even) {
+      transform: rotate(0.7deg);
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: 0 18px 36px rgba(43, 47, 46, 0.16);
+    }
+
+    .polaroid-img-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #E8EBE8;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-img-wrap.framed img {
+      object-fit: contain;
+      background: #F1F3F1;
+    }
+
+    .developing-envelope {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(155deg, #252928 0%, #171A19 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      gap: 8px;
+    }
+
+    .developing-envelope-title {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-style: italic;
+      color: #E2CE9F;
+    }
+
+    .developing-envelope-sub {
+      font-size: var(--text-sm);
+      color: rgba(241, 243, 241, 0.78);
+    }
+
+    .polaroid-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      padding: 0 2px;
+    }
+
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 56px 24px;
+      gap: 14px;
+      color: var(--ink-muted);
+    }
+
+    .empty-state.visible {
+      display: flex;
+    }
+
+    .empty-state-title {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      color: var(--ink-primary);
+    }
+
+    /* ============================================================
+       Tab 3: Pengaturan, Code.gs & Kartu Meja QR
+       ============================================================ */
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 16px 0 36px;
+    }
+
+    @media (min-width: 880px) {
+      .settings-layout {
+        grid-template-columns: 1.12fr 0.88fr;
+        align-items: start;
+      }
+    }
+
+    .settings-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .switch-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .switch-text {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .switch-btn {
+      padding: 5px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-hairline);
+      background: #FFFFFF;
+      color: var(--ink-muted);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .switch-btn[aria-pressed="true"] {
+      background: var(--teal-sage);
+      color: #FFFFFF;
+      border-color: var(--teal-sage);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-row > button,
+    .btn-row > a {
+      flex: 1;
+      min-width: 135px;
+    }
+
+    .status-line {
+      font-size: var(--text-sm);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-muted);
+    }
+
+    .status-line.ok {
+      color: var(--teal-sage);
+      border-color: rgba(49, 89, 85, 0.3);
+    }
+
+    .status-line.error {
+      color: var(--rose-alert);
+      border-color: rgba(169, 75, 83, 0.3);
+    }
+
+    .code-viewer {
+      background: #222625;
+      color: #EDF0ED;
+      font-family: var(--font-code);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .guide-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .qr-preview-box {
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    #qrCardCanvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: var(--shadow-polaroid);
+      display: block;
+    }
+
+    /* ============================================================
+       Flash, Lightbox, Toast & Polaroid Developing Preview
+       ============================================================ */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 220ms ease-out;
+    }
+
+    .flash-overlay.firing {
+      opacity: 0.96;
+      transition: opacity 40ms ease-in;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 34, 33, 0.66);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 400px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 20px;
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lightbox-polaroid {
+      background: #FFFFFF;
+      padding: 8px 8px 14px;
+      border: 1px solid rgba(43, 47, 46, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lightbox-polaroid img {
+      width: 100%;
+      max-height: 58dvh;
+      object-fit: contain;
+      background: #F1F3F1;
+      display: block;
+    }
+
+    .lightbox-effects {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      padding: 0 2px;
+      line-height: 1.4;
+    }
+
+    /* Instant Polaroid Toast Preview */
+    .polaroid-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      width: 220px;
+      background: #FFFFFF;
+      padding: 8px 8px 12px;
+      border-radius: 4px;
+      box-shadow: 0 18px 42px rgba(43, 47, 46, 0.24);
+      border: 1px solid rgba(43, 47, 46, 0.12);
+      transform: translateY(130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 320ms var(--ease-out), opacity 260ms var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .polaroid-toast.visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .polaroid-toast img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #F1F3F1;
+      display: block;
+    }
+
+    .polaroid-toast-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .toast-simple {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast-simple.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       Print CSS untuk Kartu Meja QR
+       ============================================================ */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .top-bar, .floral-layer, .settings-card:first-child, .qr-controls-print-hide, .polaroid-toast, .toast-simple {
+        display: none !important;
+      }
+      .app-container {
+        padding: 0;
+        max-width: none;
+      }
+      .settings-layout {
+        display: block;
+        padding: 0;
+      }
+      .settings-card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        background: transparent;
+      }
+      .qr-preview-box {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+      #qrCardCanvas {
+        max-width: 140mm;
+        margin: 0 auto;
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Watercolor Botanical Floral Frame SVG Layer -->
+  <div class="floral-layer" aria-hidden="true">
+    <!-- Left & Top-Left: Dusty Blush-Pink Peony + Powder-Blue Blossom + Deep Teal-Sage Foliage -->
+    <svg class="floral-cluster floral-left" viewBox="0 0 320 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="blushOuter" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#EBD0CE" />
+          <stop offset="55%" stop-color="#E3B3B2" />
+          <stop offset="100%" stop-color="#C98286" stop-opacity="0.88" />
+        </radialGradient>
+        <radialGradient id="blushInner" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#A95F65" />
+          <stop offset="70%" stop-color="#C98286" />
+          <stop offset="100%" stop-color="#E3B3B2" />
+        </radialGradient>
+        <radialGradient id="bluePetal" cx="42%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#C9DFEE" />
+          <stop offset="58%" stop-color="#93B7D3" />
+          <stop offset="100%" stop-color="#668FB0" stop-opacity="0.9" />
+        </radialGradient>
+        <linearGradient id="tealLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6B8F8B" />
+          <stop offset="55%" stop-color="#476E6A" />
+          <stop offset="100%" stop-color="#274C49" />
+        </linearGradient>
+      </defs>
+      <!-- Sweeping Foliage -->
+      <path d="M12 20 C68 35, 118 78, 152 142 C108 124, 62 92, 12 20 Z" fill="url(#tealLeaf)" opacity="0.82" />
+      <path d="M0 190 C65 182, 128 205, 178 242 C122 252, 58 240, 0 190 Z" fill="url(#tealLeaf)" opacity="0.88" />
+      <path d="M16 320 C72 308, 122 332, 158 378 C102 382, 52 365, 16 320 Z" fill="#274C49" opacity="0.78" />
+      <path d="M-8 380 C44 402, 86 445, 112 504 C62 478, 22 440, -8 380 Z" fill="url(#tealLeaf)" opacity="0.84" />
+      <!-- Leaf ribs -->
+      <path d="M12 20 C68 62, 108 98, 152 142" stroke="#1E3B38" stroke-width="1.2" opacity="0.55" />
+      <path d="M0 190 C62 204, 118 220, 178 242" stroke="#1E3B38" stroke-width="1.2" opacity="0.5" />
+      <!-- Dusty Blush-Pink Peony -->
+      <g transform="translate(86, 138)">
+        <ellipse cx="-26" cy="-16" rx="44" ry="34" transform="rotate(-18 -26 -16)" fill="url(#blushOuter)" opacity="0.9" />
+        <ellipse cx="26" cy="-12" rx="40" ry="32" transform="rotate(24 26 -12)" fill="url(#blushOuter)" opacity="0.86" />
+        <ellipse cx="-20" cy="24" rx="42" ry="30" transform="rotate(14 -20 24)" fill="url(#blushOuter)" opacity="0.92" />
+        <ellipse cx="22" cy="22" rx="38" ry="30" transform="rotate(-16 22 22)" fill="url(#blushOuter)" opacity="0.85" />
+        <circle cx="0" cy="4" r="34" fill="url(#blushInner)" opacity="0.88" />
+        <path d="M-24 2 C-16 -22, 16 -22, 24 2 C12 24, -12 24, -24 2 Z" fill="#EBD0CE" opacity="0.48" />
+        <circle cx="0" cy="6" r="14" fill="#A95F65" opacity="0.72" />
+      </g>
+      <!-- Soft Sky/Powder-Blue Blossom -->
+      <g transform="translate(68, 294)">
+        <ellipse cx="-24" cy="-14" rx="36" ry="26" transform="rotate(-22 -24 -14)" fill="url(#bluePetal)" opacity="0.88" />
+        <ellipse cx="22" cy="-12" rx="34" ry="26" transform="rotate(22 22 -12)" fill="url(#bluePetal)" opacity="0.84" />
+        <ellipse cx="-18" cy="20" rx="36" ry="24" transform="rotate(18 -18 20)" fill="url(#bluePetal)" opacity="0.9" />
+        <ellipse cx="20" cy="20" rx="32" ry="24" transform="rotate(-18 20 20)" fill="url(#bluePetal)" opacity="0.82" />
+        <circle cx="0" cy="3" r="22" fill="#668FB0" opacity="0.68" />
+        <circle cx="0" cy="3" r="9" fill="#C9DFEE" opacity="0.85" />
+      </g>
+    </svg>
+
+    <!-- Top-Right: Creamy Ivory Peony + Blush-Tipped Bud + Olive-Teal Foliage -->
+    <svg class="floral-cluster floral-right-top" viewBox="0 0 300 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ivoryPeony" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#F7F3E3" />
+          <stop offset="60%" stop-color="#EFE7C8" />
+          <stop offset="100%" stop-color="#D9CBA0" stop-opacity="0.9" />
+        </radialGradient>
+        <radialGradient id="budGrad" cx="45%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#E8B6B4" />
+          <stop offset="55%" stop-color="#D9CBA0" />
+          <stop offset="100%" stop-color="#6B8F8B" />
+        </radialGradient>
+      </defs>
+      <path d="M292 48 C232 62, 182 98, 148 156 C198 144, 246 112, 292 48 Z" fill="url(#tealLeaf)" opacity="0.84" />
+      <path d="M300 220 C244 218, 194 238, 152 276 C204 282, 256 266, 300 220 Z" fill="#274C49" opacity="0.78" />
+      <path d="M286 308 C236 318, 196 346, 174 392 C226 378, 266 348, 286 308 Z" fill="url(#tealLeaf)" opacity="0.76" />
+      <!-- Unopened blush-tipped bud -->
+      <ellipse cx="164" cy="96" rx="22" ry="30" transform="rotate(-24 164 96)" fill="url(#budGrad)" opacity="0.92" />
+      <!-- Creamy Ivory Peony -->
+      <g transform="translate(228, 206)">
+        <ellipse cx="-30" cy="-18" rx="48" ry="36" transform="rotate(16 -30 -18)" fill="url(#ivoryPeony)" opacity="0.94" />
+        <ellipse cx="26" cy="-14" rx="44" ry="34" transform="rotate(-18 26 -14)" fill="url(#ivoryPeony)" opacity="0.9" />
+        <ellipse cx="-22" cy="24" rx="44" ry="32" transform="rotate(-12 -22 24)" fill="url(#ivoryPeony)" opacity="0.92" />
+        <ellipse cx="24" cy="22" rx="40" ry="32" transform="rotate(14 24 22)" fill="url(#ivoryPeony)" opacity="0.88" />
+        <circle cx="0" cy="4" r="32" fill="#D9CBA0" opacity="0.65" />
+        <circle cx="0" cy="4" r="18" fill="#F7F3E3" opacity="0.8" />
+      </g>
+    </svg>
+
+    <!-- Bottom-Right: Soft Blush Rose + Dark Teal Leaves -->
+    <svg class="floral-cluster floral-right-bottom" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M248 228 C182 224, 128 192, 92 138 C148 152, 202 182, 248 228 Z" fill="url(#tealLeaf)" opacity="0.82" />
+      <path d="M236 168 C188 156, 152 126, 134 84 C178 106, 214 134, 236 168 Z" fill="#274C49" opacity="0.72" />
+      <g transform="translate(178, 190)">
+        <ellipse cx="-22" cy="-10" rx="38" ry="28" transform="rotate(-18 -22 -10)" fill="#E2AEA9" opacity="0.9" />
+        <ellipse cx="20" cy="-14" rx="34" ry="26" transform="rotate(20 20 -14)" fill="#E2AEA9" opacity="0.86" />
+        <ellipse cx="-16" cy="20" rx="36" ry="26" transform="rotate(12 -16 20)" fill="#C78283" opacity="0.85" />
+        <circle cx="0" cy="4" r="24" fill="#C78283" opacity="0.78" />
+        <circle cx="0" cy="4" r="11" fill="#F2D8D5" opacity="0.82" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Flash Light Burst Overlay -->
+  <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+
+  <!-- Simple Status Toast -->
+  <div class="toast-simple" id="toastSimple" role="status" aria-live="polite"></div>
+
+  <!-- Instant Polaroid Developing Toast Preview -->
+  <div class="polaroid-toast" id="polaroidToast" role="status" aria-live="polite">
+    <img id="polaroidToastImg" src="" alt="Pratinjau foto baru" />
+    <div class="polaroid-toast-row">
+      <span id="polaroidToastTitle">Foto #1</span>
+      <span id="polaroidToastStatus" style="color:var(--teal-sage); font-weight:600;">Tersimpan</span>
+    </div>
+  </div>
+
+  <!-- Top Bar Header -->
+  <header class="top-bar" id="topBar">
+    <div class="top-bar-inner">
+      <a href="#kamera" class="brand-link" id="brandLink" aria-label="Anang & Dinda">
+        <svg class="brand-monogram" viewBox="0 0 40 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldSvgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D2B376" />
+              <stop offset="50%" stop-color="#9E7A3C" />
+              <stop offset="100%" stop-color="#C7A463" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="54" rx="18" stroke="#2B2F2E" stroke-width="1.35" />
+          <text x="14" y="27" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="600" fill="url(#goldSvgGrad)" text-anchor="middle">A</text>
+          <text x="26" y="45" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="600" fill="url(#goldSvgGrad)" text-anchor="middle">D</text>
+        </svg>
+        <span class="brand-name" id="topBrandName">Anang &amp; Dinda</span>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Navigasi utama">
+        <button type="button" class="nav-tab" role="tab" id="tabKamera" aria-selected="true" data-view="kamera">Kamera</button>
+        <button type="button" class="nav-tab" role="tab" id="tabGaleri" aria-selected="false" data-view="galeri">Galeri</button>
+        <button type="button" class="nav-tab" role="tab" id="tabPengaturan" aria-selected="false" data-view="pengaturan">Pengaturan &amp; QR</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Signature Wedding Monogram Emblem -->
+    <section class="wedding-emblem" aria-label="Identitas acara pernikahan">
+      <div class="emblem-row">
+        <div class="emblem-date-col">
+          <div>03</div>
+          <div>01</div>
+        </div>
+        <svg class="emblem-capsule" viewBox="0 0 64 94" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldCapsuleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D2B376" />
+              <stop offset="50%" stop-color="#9E7A3C" />
+              <stop offset="100%" stop-color="#C7A463" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="90" rx="30" stroke="#2B2F2E" stroke-width="1.2" />
+          <text x="23" y="42" font-family="Cormorant Garamond, Georgia, serif" font-size="38" font-weight="600" fill="url(#goldCapsuleGrad)" text-anchor="middle">A</text>
+          <text x="41" y="72" font-family="Cormorant Garamond, Georgia, serif" font-size="38" font-weight="600" fill="url(#goldCapsuleGrad)" text-anchor="middle">D</text>
+        </svg>
+        <div class="emblem-date-col">
+          <div>20</div>
+          <div>27</div>
+        </div>
+      </div>
+      <h1 class="emblem-title" id="heroCoupleTitle">Anang &amp; Dinda</h1>
+      <div class="quota-strip">
+        <span class="tabular-nums" id="quotaLabelText">Sisa 10 dari 10 foto anonim</span>
+        <span class="quota-dots" id="quotaDots" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 1: KAMERA SEKALI PAKAI
+         ============================================================ -->
+    <section class="view-panel active" id="viewKamera" role="tabpanel" aria-labelledby="tabKamera">
+      <div class="camera-stage">
+        <div class="viewfinder-wrap">
+          <div class="viewfinder-frame ratio-3-4" id="viewfinderFrame">
+            <!-- Live camera stage inside optional Polaroid / 35mm Film frame -->
+            <div class="vf-inner-stage" id="vfInnerStage">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+              <div class="fx-layer fx-mist" id="fxMistLayer" aria-hidden="true"></div>
+              <div class="fx-layer fx-halation" id="fxHalationLayer" aria-hidden="true"></div>
+              <div class="fx-layer fx-chroma" id="fxChromaLayer" aria-hidden="true"></div>
+              <div class="fx-tilt-top" id="fxTiltTop" aria-hidden="true"></div>
+              <div class="fx-tilt-bottom" id="fxTiltBottom" aria-hidden="true"></div>
+              <div class="fx-layer fx-grain" id="fxGrainLayer" aria-hidden="true"></div>
+              <div class="fx-layer fx-dust" id="fxDustLayer" aria-hidden="true"></div>
+              <div class="fx-layer fx-lightleak" id="fxLightLeakLayer" aria-hidden="true"></div>
+              <div class="fx-layer fx-vignette" id="fxVignetteLayer" aria-hidden="true"></div>
+              <div class="viewfinder-frame-lines" aria-hidden="true">
+                <span class="vf-corner tl"></span>
+                <span class="vf-corner tr"></span>
+                <span class="vf-corner bl"></span>
+                <span class="vf-corner br"></span>
+              </div>
+              <div class="date-stamp-preview tabular-nums" id="dateStampPreview">03.01.2027</div>
+            </div>
+
+            <!-- 35mm Film Strip Sprocket Rails -->
+            <div class="vf-sprocket-rail left" aria-hidden="true">
+              <span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span>
+              <span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span>
+            </div>
+            <div class="vf-sprocket-rail right" aria-hidden="true">
+              <span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span>
+              <span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span><span class="sprocket-hole"></span>
+            </div>
+
+            <!-- Polaroid Bottom Matte Caption -->
+            <div class="vf-polaroid-caption" id="vfPolaroidCaption">Anang &amp; Dinda &middot; 03.01.2027</div>
+
+            <!-- Overlay jika kamera ditolak / tidak tersedia -->
+            <div class="vf-overlay" id="cameraFallbackOverlay">
+              <p class="vf-overlay-title">Kamera tidak aktif</p>
+              <p class="vf-overlay-desc" id="fallbackMessage">Akses kamera belum tersedia. Anda tetap dapat mengunggah foto dari galeri perangkat.</p>
+              <div class="btn-row" style="width:100%; max-width:280px;">
+                <button type="button" class="btn-primary" id="btnRetryCamera">Coba lagi</button>
+                <button type="button" class="btn-secondary" id="btnFallbackUpload">Unggah foto</button>
+              </div>
+            </div>
+
+            <!-- Overlay saat kuota 10/10 selesai -->
+            <div class="vf-overlay" id="quotaDoneOverlay">
+              <p class="vf-overlay-title">Roll film selesai (10/10)</p>
+              <p class="vf-overlay-desc">Jatah 10 foto dari perangkat ini sudah habis terpakai. Terima kasih telah mengabadikan momen Anang &amp; Dinda.</p>
+              <button type="button" class="btn-gold" id="btnDoneToGallery">Lihat galeri</button>
+            </div>
+          </div>
+
+          <input type="file" id="galleryFileInput" accept="image/*" class="sr-only" />
+
+          <!-- 10 Film Stocks & Color Profiles -->
+          <div class="filter-strip" id="filmStockRail" role="group" aria-label="Pilih stok film">
+            <button type="button" class="filter-option" data-filter="ivory" aria-pressed="true">Natural Ivory</button>
+            <button type="button" class="filter-option" data-filter="warm_gold" aria-pressed="false">Warm Gold</button>
+            <button type="button" class="filter-option" data-filter="classic_green" aria-pressed="false">Classic Green</button>
+            <button type="button" class="filter-option" data-filter="mono_400" aria-pressed="false">Mono 400</button>
+            <button type="button" class="filter-option" data-filter="night_flash" aria-pressed="false">Night Flash</button>
+            <button type="button" class="filter-option" data-filter="portra_pastel" aria-pressed="false">Portra Pastel</button>
+            <button type="button" class="filter-option" data-filter="cine_teal" aria-pressed="false">Cine Teal</button>
+            <button type="button" class="filter-option" data-filter="expired_sepia" aria-pressed="false">Expired Sepia</button>
+            <button type="button" class="filter-option" data-filter="cross_process" aria-pressed="false">Cross Process</button>
+            <button type="button" class="filter-option" data-filter="soft_glow" aria-pressed="false">Soft Glow</button>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol Kamera -->
+        <aside class="pearl-panel camera-controls" aria-label="Kontrol kamera">
+          <div class="controls-section-row">
+            <span class="field-label">Rasio bingkai</span>
+            <div class="ratio-group-right">
+              <div class="ratio-strip" role="group" aria-label="Pilih rasio bingkai">
+                <button type="button" class="ratio-btn" data-ratio="4:3" aria-pressed="false">4:3</button>
+                <button type="button" class="ratio-btn" data-ratio="1:1" aria-pressed="false">1:1</button>
+                <button type="button" class="ratio-btn" data-ratio="3:4" aria-pressed="true">3:4</button>
+              </div>
+              <button type="button" class="fx-mini-action" id="btnRandomEffects">Acak</button>
+              <button type="button" class="fx-mini-action muted" id="btnResetEffects">Reset</button>
+            </div>
+          </div>
+
+          <!-- Deck tabs for Lensa & Optik vs Tekstur & Bingkai -->
+          <div class="camera-deck-tabs" role="tablist" aria-label="Kategori efek kamera">
+            <button type="button" class="deck-tab" role="tab" id="deckTabLensa" data-deck="lensa" aria-selected="true">Lensa &amp; optik</button>
+            <button type="button" class="deck-tab" role="tab" id="deckTabTekstur" data-deck="tekstur" aria-selected="false">Tekstur &amp; bingkai</button>
+          </div>
+
+          <!-- Panel Lensa & Optik -->
+          <div class="fx-panel active" id="fxPanelLensa" role="tabpanel" aria-labelledby="deckTabLensa">
+            <div class="fx-row">
+              <label class="fx-label" for="fxIntensityRange">Intensitas film</label>
+              <div class="fx-range-wrap">
+                <input type="range" id="fxIntensityRange" class="fx-range" min="0" max="100" step="5" value="100" />
+                <span class="fx-range-val tabular-nums" id="fxIntensityVal">100%</span>
+              </div>
+            </div>
+
+            <div class="fx-row">
+              <span class="fx-label">Vignette</span>
+              <div class="fx-seg" role="group" aria-label="Tingkat vignette">
+                <button type="button" class="fx-seg-btn" data-fx="vignette" data-val="off" aria-pressed="true">Mati</button>
+                <button type="button" class="fx-seg-btn" data-fx="vignette" data-val="soft" aria-pressed="false">Lembut</button>
+                <button type="button" class="fx-seg-btn" data-fx="vignette" data-val="heavy" aria-pressed="false">Gelap</button>
+              </div>
+            </div>
+
+            <div class="fx-row">
+              <span class="fx-label">Halation &amp; glow</span>
+              <div class="fx-seg" role="group" aria-label="Tingkat halation">
+                <button type="button" class="fx-seg-btn" data-fx="halation" data-val="off" aria-pressed="true">Mati</button>
+                <button type="button" class="fx-seg-btn" data-fx="halation" data-val="soft" aria-pressed="false">Halus</button>
+                <button type="button" class="fx-seg-btn" data-fx="halation" data-val="strong" aria-pressed="false">Kuat</button>
+              </div>
+            </div>
+
+            <div class="fx-toggle-grid" role="group" aria-label="Efek lensa tambahan">
+              <button type="button" class="fx-toggle-chip" id="btnFxChroma" aria-pressed="false">Aberasi</button>
+              <button type="button" class="fx-toggle-chip" id="btnFxMist" aria-pressed="false">Soft focus</button>
+              <button type="button" class="fx-toggle-chip" id="btnFxTilt" aria-pressed="false">Tilt shift</button>
+            </div>
+          </div>
+
+          <!-- Panel Tekstur & Bingkai -->
+          <div class="fx-panel" id="fxPanelTekstur" role="tabpanel" aria-labelledby="deckTabTekstur">
+            <div class="fx-row">
+              <span class="fx-label">Grain film</span>
+              <div class="fx-seg" role="group" aria-label="Tingkat grain film">
+                <button type="button" class="fx-seg-btn" data-fx="grain" data-val="off" aria-pressed="false">Mati</button>
+                <button type="button" class="fx-seg-btn" data-fx="grain" data-val="subtle" aria-pressed="true">Halus</button>
+                <button type="button" class="fx-seg-btn" data-fx="grain" data-val="heavy" aria-pressed="false">Kasar</button>
+              </div>
+            </div>
+
+            <div class="fx-row">
+              <label class="fx-label" for="fxLightLeakSelect">Light leak</label>
+              <select id="fxLightLeakSelect" class="fx-select">
+                <option value="off">Mati</option>
+                <option value="amber">Warm amber</option>
+                <option value="rose">Rose coral</option>
+                <option value="burn">Film burn</option>
+              </select>
+            </div>
+
+            <div class="fx-row">
+              <span class="fx-label">Bingkai foto</span>
+              <div class="fx-seg" role="group" aria-label="Mode bingkai foto">
+                <button type="button" class="fx-seg-btn" data-fx="frame" data-val="none" aria-pressed="true">Tanpa</button>
+                <button type="button" class="fx-seg-btn" data-fx="frame" data-val="polaroid" aria-pressed="false">Polaroid</button>
+                <button type="button" class="fx-seg-btn" data-fx="frame" data-val="sprocket" aria-pressed="false">Film strip</button>
+              </div>
+            </div>
+
+            <div class="fx-row">
+              <label class="fx-label" for="fxStampSelect">Stempel tanggal</label>
+              <select id="fxStampSelect" class="fx-select">
+                <option value="cream">Krem pernikahan</option>
+                <option value="amber90">Amber 90an</option>
+                <option value="redlab">Red lab</option>
+                <option value="off">Mati</option>
+              </select>
+            </div>
+
+            <div class="fx-row">
+              <span class="fx-label">Debu &amp; goresan</span>
+              <button type="button" class="fx-toggle-chip" id="btnFxDust" aria-pressed="false" style="min-width:92px;">Mati</button>
+            </div>
+          </div>
+
+          <p class="fx-recipe-line" id="fxRecipeSummary">Natural Ivory · Grain halus · Stempel krem</p>
+
+          <div class="utility-toggles">
+            <button type="button" class="toggle-item" id="btnToggleFlash" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              <span>Flash</span>
+            </button>
+            <button type="button" class="toggle-item" id="btnToggleStamp" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>Tanggal</span>
+            </button>
+            <button type="button" class="toggle-item" id="btnFlipCamera" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0-4.4-3.6-8-8-8-3.6 0-6.6 2.4-7.6 5.6"></path><path d="M4 14c0 4.4 3.6 8 8 8 3.6 0 6.6-2.4 7.6-5.6"></path><polyline points="4 4 4 8 8 8"></polyline><polyline points="20 20 20 16 16 16"></polyline></svg>
+              <span>Balik</span>
+            </button>
+            <button type="button" class="toggle-item" id="btnToggleSound" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              <span>Suara</span>
+            </button>
+          </div>
+
+          <div class="shutter-stage">
+            <div class="shutter-meta">
+              <span class="shutter-count tabular-nums" id="shutterCountText">10/10</span>
+              <span class="shutter-sub">Anonim</span>
+            </div>
+            <button type="button" class="shutter-button" id="btnShutter" aria-label="Ambil foto anonim"></button>
+            <div class="upload-fallback-wrap">
+              <button type="button" class="btn-secondary" id="btnOpenGalleryUpload">Unggah foto</button>
+            </div>
+          </div>
+
+          <div class="sync-status-bar" id="syncStatusBar" role="status" aria-live="polite">
+            <span id="syncStatusText">EXIF dihapus otomatis. Foto bersifat anonim.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: GALERI POLAROID & MODE CUCI FILM
+         ============================================================ -->
+    <section class="view-panel" id="viewGaleri" role="tabpanel" aria-labelledby="tabGaleri">
+      <div class="gallery-toolbar">
+        <div>
+          <h2 class="gallery-title">Galeri Momen</h2>
+          <p class="gallery-subtitle tabular-nums" id="gallerySummaryText">0 foto terkumpul</p>
+        </div>
+        <div class="gallery-actions">
+          <div class="filter-pills" role="group" aria-label="Filter sumber foto">
+            <button type="button" class="gallery-filter-btn" data-gfilter="all" aria-pressed="true">Semua</button>
+            <button type="button" class="gallery-filter-btn" data-gfilter="local" aria-pressed="false">Lokal</button>
+            <button type="button" class="gallery-filter-btn" data-gfilter="synced" aria-pressed="false">Tersinkron</button>
+          </div>
+          <button type="button" class="btn-secondary" id="btnRefreshGallery">Segarkan</button>
+        </div>
+      </div>
+
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+
+      <div class="pearl-panel empty-state" id="galleryEmptyState">
+        <p class="empty-state-title">Belum ada foto di galeri</p>
+        <p class="gallery-subtitle">Jadilah tamu pertama yang mengabadikan momen bahagia Anang &amp; Dinda secara anonim.</p>
+        <button type="button" class="btn-gold" id="btnEmptyOpenCamera">Buka kamera</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: PENGATURAN, GOOGLE DRIVE (Code.gs) & KARTU MEJA QR
+         ============================================================ -->
+    <section class="view-panel" id="viewPengaturan" role="tabpanel" aria-labelledby="tabPengaturan">
+      <div class="settings-layout">
+        <!-- Kolom Kiri: Profil Acara & Backend Google Drive -->
+        <div class="pearl-panel settings-card">
+          <h2 class="section-title">Profil Acara &amp; Pengaturan</h2>
+
+          <div class="field-group">
+            <label class="field-label" for="inputCouple">Nama pengantin</label>
+            <input type="text" id="inputCouple" class="field-input" value="Anang & Dinda" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div class="field-group">
+              <label class="field-label" for="inputAkad">Akad Nikah</label>
+              <input type="text" id="inputAkad" class="field-input" value="08.00 WIB" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inputResepsi">Resepsi</label>
+              <input type="text" id="inputResepsi" class="field-input" value="09.00 WIB" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputDateFull">Tanggal acara</label>
+            <input type="text" id="inputDateFull" class="field-input" value="Minggu, 03 Januari 2027" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputVenue">Lokasi acara</label>
+            <input type="text" id="inputVenue" class="field-input" value="Kediaman Mempelai Wanita, Jl. Tebu No. 28 RT 03 RW 05, Kec. Pontianak Barat, Kota Pontianak" />
+          </div>
+
+          <div>
+            <div class="switch-row">
+              <span class="switch-text">Mode Cuci Film (sembunyikan foto di galeri tamu)</span>
+              <button type="button" class="switch-btn" id="switchDevelopMode" aria-pressed="false">Mati</button>
+            </div>
+            <div class="switch-row">
+              <span class="switch-text">Reset kuota perangkat uji (khusus panitia)</span>
+              <button type="button" class="btn-danger" id="btnResetQuotaHost">Reset Kuota Perangkat Uji</button>
+            </div>
+          </div>
+
+          <h2 class="section-title" style="margin-top:6px;">Backend Google Drive (Code.gs)</h2>
+
+          <div class="field-group">
+            <label class="field-label" for="inputGasUrl">URL Web App Google Apps Script (/exec)</label>
+            <input type="url" id="inputGasUrl" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="btnTestGas">Uji Koneksi</button>
+            <button type="button" class="btn-primary" id="btnSaveSettings">Simpan</button>
+          </div>
+
+          <div class="status-line" id="gasStatusLine">Mode lokal aktif (foto tersimpan di IndexedDB perangkat ini).</div>
+
+          <pre class="code-viewer" id="codeGsViewer"></pre>
+
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="btnCopyCodeGs">Salin Kode</button>
+            <button type="button" class="btn-secondary" id="btnDownloadCodeGs">Unduh Code.gs</button>
+          </div>
+
+          <ol class="guide-list">
+            <li>Buat folder kosong di Google Drive, lalu salin ID folder dari alamat URL.</li>
+            <li>Buka script.google.com, buat proyek baru, lalu tempel kode Code.gs di atas.</li>
+            <li>Simpan ID folder di Project Settings &rarr; Script Properties dengan key <strong>FOLDER_ID</strong> (opsional: key <strong>MAX_PHOTOS</strong> isi 10).</li>
+            <li>Klik Deploy, pilih Web app, Execute as Me, dan Who has access: Anyone.</li>
+            <li>Jika memperbarui dari versi lama, klik <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; Version: New version &rarr; Deploy</strong> agar URL /exec yang sama aktif memakai batas 10 foto.</li>
+          </ol>
+        </div>
+
+        <!-- Kolom Kanan: Kartu Meja QR Siap Cetak -->
+        <div class="pearl-panel settings-card">
+          <h2 class="section-title">Kartu Meja QR</h2>
+
+          <div class="field-group qr-controls-print-hide">
+            <label class="field-label" for="inputQrBaseUrl">Tautan halaman tamu (otomatis ?mode=guest)</label>
+            <input type="url" id="inputQrBaseUrl" class="field-input" />
+          </div>
+
+          <div class="qr-preview-box">
+            <canvas id="qrCardCanvas" width="900" height="1280"></canvas>
+          </div>
+          <p class="gallery-subtitle qr-controls-print-hide" id="qrStatusNotice" style="text-align:center;"></p>
+
+          <div class="btn-row qr-controls-print-hide">
+            <button type="button" class="btn-gold" id="btnDownloadQrPng">Unduh PNG</button>
+            <button type="button" class="btn-secondary" id="btnPrintQrCard">Cetak Kartu Meja</button>
+          </div>
+          <div class="btn-row qr-controls-print-hide">
+            <a href="?mode=guest" class="btn-secondary" id="linkGuestPreview" style="text-decoration:none;">Pratinjau Mode Tamu (?mode=guest)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxCaptionTitle">
+    <div class="modal-sheet">
+      <div class="lightbox-polaroid">
+        <img id="lightboxImg" src="" alt="Foto momen pernikahan anonim" />
+        <div class="polaroid-caption">
+          <span id="lightboxCaptionTitle">Foto #1</span>
+          <span id="lightboxCaptionTime" class="tabular-nums">09:15</span>
+        </div>
+        <p class="lightbox-effects" id="lightboxEffectsSummary"></p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnLightboxDownload">Unduh JPEG</button>
+        <button type="button" class="btn-danger" id="btnLightboxDelete" style="display:none;">Hapus</button>
+        <button type="button" class="btn-secondary" id="btnLightboxClose">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. Procedural Carrara Alabaster Marble Background Generator
+          Multi-octave domain-warped noise rendered on offscreen canvas
+       ============================================================ */
+    function createNoise2D(seed) {
+      const p = new Uint8Array(512);
+      const perm = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) perm[i] = i;
+      let s = seed >>> 0;
+      for (let i = 255; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        const tmp = perm[i];
+        perm[i] = perm[j];
+        perm[j] = tmp;
+      }
+      for (let i = 0; i < 512; i++) p[i] = perm[i & 255];
+
+      const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+      const lerp = (a, b, t) => a + t * (b - a);
+      const grad = (h, x, y) => {
+        const g = h & 7;
+        const u = g < 4 ? x : y;
+        const v = g < 4 ? y : x;
+        return ((g & 1) ? -u : u) + ((g & 2) ? -2 * v : 2 * v);
+      };
+
+      return (x, y) => {
+        const X = Math.floor(x) & 255;
+        const Y = Math.floor(y) & 255;
+        const xf = x - Math.floor(x);
+        const yf = y - Math.floor(y);
+        const u = fade(xf);
+        const v = fade(yf);
+        const aa = p[p[X] + Y];
+        const ab = p[p[X] + Y + 1];
+        const ba = p[p[X + 1] + Y];
+        const bb = p[p[X + 1] + Y + 1];
+        const x1 = lerp(grad(aa, xf, yf), grad(ba, xf - 1, yf), u);
+        const x2 = lerp(grad(ab, xf, yf - 1), grad(bb, xf - 1, yf - 1), u);
+        return lerp(x1, x2, v) * 0.5 + 0.5;
+      };
+    }
+
+    function fbm(noise, x, y, octaves) {
+      let val = 0;
+      let amp = 0.5;
+      let freq = 1;
+      for (let i = 0; i < octaves; i++) {
+        val += amp * noise(x * freq, y * freq);
+        freq *= 2.02;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    function renderMarbleCanvas(width, height, seed = 20270103) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(width, height);
+      const d = img.data;
+      const noise = createNoise2D(seed);
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const nx = x / width * 3.1;
+          const ny = y / height * 3.1;
+          const warpX = fbm(noise, nx + 1.7, ny + 9.2, 4);
+          const warpY = fbm(noise, nx + 8.3, ny + 2.8, 4);
+          const n = fbm(noise, nx + warpX * 1.45, ny + warpY * 1.45, 5);
+
+          // Soft organic Carrara veins (#F1F3F1 -> #E5E7E4 -> #D6DBD7 -> #C1C8C4)
+          const veinRaw = Math.abs(Math.sin((nx * 1.6 + ny * 0.9 + n * 4.2) * Math.PI));
+          const vein = Math.pow(1 - veinRaw, 3.6);
+          const mist = n * 0.35;
+
+          const r = 241 - vein * 42 - mist * 10;
+          const g = 243 - vein * 39 - mist * 9;
+          const b = 241 - vein * 38 - mist * 8;
+
+          const i = (y * width + x) * 4;
+          d[i] = Math.max(193, Math.min(247, r));
+          d[i + 1] = Math.max(200, Math.min(248, g));
+          d[i + 2] = Math.max(196, Math.min(246, b));
+          d[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return canvas;
+    }
+
+    let marbleCanvasCache = null;
+    function applyMarbleBackground() {
+      marbleCanvasCache = renderMarbleCanvas(480, 480, 20270103);
+      document.body.style.backgroundImage = `url(${marbleCanvasCache.toDataURL('image/png')})`;
+    }
+
+    /* ============================================================
+       2. Constants & Ready-to-Paste Google Apps Script (Code.gs)
+       ============================================================ */
+    const MAX_PHOTOS_PER_DEVICE = 10;
+    const STORAGE_KEYS = {
+      DEVICE_ID: 'anang_dinda_device_id',
+      USED_COUNT: 'anang_dinda_used_count',
+      SETTINGS: 'anang_dinda_settings_v2',
+      EFFECTS: 'anang_dinda_effects_v1'
+    };
+
+    const CODE_GS_TEMPLATE = `// Google Apps Script Backend: Kamera Sekali Pakai Anonim (Anang & Dinda)
+// Simpan FOLDER_ID di Project Settings -> Script Properties (key: FOLDER_ID)
+// Opsional: tambahkan key MAX_PHOTOS (default: 10)
+const MAX_PHOTOS_PER_DEVICE = Number(PropertiesService.getScriptProperties().getProperty('MAX_PHOTOS')) || 10;
+
+function getProps() {
+  return PropertiesService.getScriptProperties();
+}
+
+function getFolderId() {
+  return String(getProps().getProperty('FOLDER_ID') || '').trim();
+}
+
+function jsonOut(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function cleanDeviceId(raw) {
+  return String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+}
+
+function hashDeviceId(raw) {
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw);
+  return digest.map(function (b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('').slice(0, 24);
+}
+
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
+
+  if (action === 'ping') {
+    try {
+      var fid = getFolderId();
+      if (!fid) return jsonOut({ ok: false, error: 'NO_FOLDER_ID', message: 'Set FOLDER_ID di Script Properties.' });
+      var folder = DriveApp.getFolderById(fid);
+      return jsonOut({ ok: true, folderName: folder.getName(), limit: MAX_PHOTOS_PER_DEVICE });
+    } catch (err) {
+      return jsonOut({ ok: false, error: 'FOLDER_INVALID', message: String(err) });
+    }
+  }
+
+  if (action === 'quota') {
+    var deviceId = cleanDeviceId(e.parameter.deviceId);
+    if (!deviceId) return jsonOut({ ok: false, error: 'NO_DEVICE_ID' });
+    var h = hashDeviceId(deviceId);
+    var used = parseInt(getProps().getProperty('DEVICE_COUNT_' + h) || '0', 10);
+    return jsonOut({
+      ok: true,
+      used: used,
+      limit: MAX_PHOTOS_PER_DEVICE,
+      remaining: Math.max(0, MAX_PHOTOS_PER_DEVICE - used)
+    });
+  }
+
+  if (action === 'list') {
+    var developMode = getProps().getProperty('DEVELOP_MODE') === 'true';
+    var items = JSON.parse(getProps().getProperty('GALLERY_ITEMS') || '[]');
+    return jsonOut({ ok: true, developMode: developMode, limit: MAX_PHOTOS_PER_DEVICE, items: items });
+  }
+
+  return jsonOut({ ok: false, error: 'UNKNOWN_ACTION' });
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var body = JSON.parse(e.postData.contents || '{}');
+    var action = body.action || 'upload';
+    var props = getProps();
+
+    if (action === 'delete') {
+      var targetId = String(body.photoId || '');
+      if (!targetId) return jsonOut({ ok: false, error: 'NO_PHOTO_ID' });
+      try {
+        DriveApp.getFileById(targetId).setTrashed(true);
+      } catch (err) {}
+      var list = JSON.parse(props.getProperty('GALLERY_ITEMS') || '[]');
+      var nextList = list.filter(function (item) { return item.id !== targetId; });
+      props.setProperty('GALLERY_ITEMS', JSON.stringify(nextList));
+      return jsonOut({ ok: true, deletedId: targetId });
+    }
+
+    var deviceId = cleanDeviceId(body.deviceId);
+    if (!deviceId) return jsonOut({ ok: false, error: 'NO_DEVICE_ID' });
+
+    var countKey = 'DEVICE_COUNT_' + hashDeviceId(deviceId);
+    var used = parseInt(props.getProperty(countKey) || '0', 10);
+    if (used >= MAX_PHOTOS_PER_DEVICE) {
+      return jsonOut({ ok: false, error: 'LIMIT_REACHED', limit: MAX_PHOTOS_PER_DEVICE, count: used });
+    }
+
+    var fid = getFolderId();
+    if (!fid) return jsonOut({ ok: false, error: 'NO_FOLDER_ID' });
+
+    var base64Data = String(body.imageBase64 || '').replace(/^data:image\\/[a-zA-Z0-9+]+;base64,/, '');
+    if (!base64Data) return jsonOut({ ok: false, error: 'EMPTY_IMAGE' });
+
+    var now = new Date();
+    var ts = Utilities.formatDate(now, 'Asia/Jakarta', 'yyyyMMdd_HHmmss');
+    var rand = Math.random().toString(36).slice(2, 6);
+    var fileName = 'AD_20270103_' + ts + '_' + rand + '.jpg';
+
+    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), 'image/jpeg', fileName);
+    var folder = DriveApp.getFolderById(fid);
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+    var fileId = file.getId();
+    var url = 'https://drive.google.com/uc?export=view&id=' + fileId;
+    var newUsed = used + 1;
+    props.setProperty(countKey, String(newUsed));
+
+    var items = JSON.parse(props.getProperty('GALLERY_ITEMS') || '[]');
+    var seq = items.length + 1;
+    items.unshift({
+      id: fileId,
+      sequence: seq,
+      url: url,
+      filter: String(body.filter || 'Natural Ivory'),
+      createdAt: now.getTime()
+    });
+    props.setProperty('GALLERY_ITEMS', JSON.stringify(items.slice(0, 800)));
+
+    return jsonOut({
+      ok: true,
+      id: fileId,
+      sequence: seq,
+      url: url,
+      used: newUsed,
+      limit: MAX_PHOTOS_PER_DEVICE,
+      remaining: Math.max(0, MAX_PHOTOS_PER_DEVICE - newUsed)
+    });
+  } catch (err) {
+    return jsonOut({ ok: false, error: 'SERVER_ERROR', message: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+`;
+
+    /* ============================================================
+       3. IndexedDB Helper (Local Photo Storage + Mirrored Device ID)
+       ============================================================ */
+    const DB_NAME = 'anang_dinda_disposable_db';
+    const DB_VERSION = 1;
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB tidak tersedia'));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetMeta(key) {
+      try {
+        const db = await openDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction('meta', 'readonly');
+          const req = tx.objectStore('meta').get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function dbSetMeta(key, value) {
+      try {
+        const db = await openDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({ key, value });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function dbPutPhoto(photo) {
+      try {
+        const db = await openDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').put(photo);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function dbDeletePhoto(id) {
+      try {
+        const db = await openDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch {
+        return false;
+      }
+    }
+
+    async function dbGetAllPhotos() {
+      try {
+        const db = await openDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction('photos', 'readonly');
+          const req = tx.objectStore('photos').getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            resolve(list);
+          };
+          req.onerror = () => resolve([]);
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    /* ============================================================
+       4. Anonymous Device ID & Mirrored Quota (localStorage/IDB/Cookie)
+       ============================================================ */
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    function setCookie(name, val) {
+      document.cookie = `${name}=${encodeURIComponent(val)}; path=/; max-age=31536000; SameSite=Lax`;
+    }
+
+    function generateCryptoDeviceId() {
+      const arr = new Uint8Array(12);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function initDeviceIdentity() {
+      const lsId = (() => { try { return localStorage.getItem(STORAGE_KEYS.DEVICE_ID); } catch { return null; } })();
+      const cId = getCookie(STORAGE_KEYS.DEVICE_ID);
+      const idbId = await dbGetMeta(STORAGE_KEYS.DEVICE_ID);
+      let id = lsId || cId || idbId;
+      if (!id || id.length < 16) id = generateCryptoDeviceId();
+
+      try { localStorage.setItem(STORAGE_KEYS.DEVICE_ID, id); } catch {}
+      setCookie(STORAGE_KEYS.DEVICE_ID, id);
+      await dbSetMeta(STORAGE_KEYS.DEVICE_ID, id);
+
+      const lsU = parseInt((() => { try { return localStorage.getItem(STORAGE_KEYS.USED_COUNT); } catch { return '0'; } })() || '0', 10) || 0;
+      const cU = parseInt(getCookie(STORAGE_KEYS.USED_COUNT) || '0', 10) || 0;
+      const idbU = parseInt((await dbGetMeta(STORAGE_KEYS.USED_COUNT)) || '0', 10) || 0;
+      const used = Math.min(MAX_PHOTOS_PER_DEVICE, Math.max(lsU, cU, idbU));
+
+      state.deviceId = id;
+      await setUsedCount(used);
+    }
+
+    async function setUsedCount(count) {
+      const clamped = Math.max(0, Math.min(MAX_PHOTOS_PER_DEVICE, count));
+      state.usedCount = clamped;
+      try { localStorage.setItem(STORAGE_KEYS.USED_COUNT, String(clamped)); } catch {}
+      setCookie(STORAGE_KEYS.USED_COUNT, String(clamped));
+      await dbSetMeta(STORAGE_KEYS.USED_COUNT, String(clamped));
+      renderQuotaUI();
+    }
+
+    /* ============================================================
+       5. App State & Settings
+       ============================================================ */
+    const isGuestMode = new URLSearchParams(window.location.search).get('mode') === 'guest';
+
+    const DEFAULT_EFFECTS = {
+      stock: 'ivory',
+      intensity: 100,
+      vignette: 'off',
+      halation: 'off',
+      chroma: false,
+      mist: false,
+      tiltShift: false,
+      grain: 'subtle',
+      dust: false,
+      lightLeak: 'off',
+      frame: 'none',
+      stampStyle: 'cream'
+    };
+
+    const FILM_STOCKS = {
+      ivory: {
+        label: 'Natural Ivory',
+        grainMul: 0.7,
+        css: { br: 1.04, co: 0.96, sa: 0.95, se: 0.06, hu: 0, gr: 0 },
+        grade: (r, g, b) => [r * 1.02 + 8, g * 1.02 + 7, b * 0.99 + 5]
+      },
+      warm_gold: {
+        label: 'Warm Gold',
+        grainMul: 0.95,
+        css: { br: 1.02, co: 1.06, sa: 1.14, se: 0.24, hu: 0, gr: 0 },
+        grade: (r, g, b) => [r * 1.09 + 11, g * 1.03 + 6, b * 0.85 - 4]
+      },
+      classic_green: {
+        label: 'Classic Green',
+        grainMul: 1.0,
+        css: { br: 0.99, co: 1.04, sa: 0.94, se: 0.04, hu: -12, gr: 0 },
+        grade: (r, g, b, l) => {
+          const s = 1 - l;
+          return [r * 0.96 + 2 - s * 5, g * 1.05 + 6, b * 1.0 + 4 + s * 4];
+        }
+      },
+      mono_400: {
+        label: 'Mono 400',
+        grainMul: 1.45,
+        css: { br: 1.02, co: 1.24, sa: 0, se: 0, hu: 0, gr: 1 },
+        grade: (r, g, b, l) => {
+          const lum = l * 255;
+          const c = ((lum - 128) * 1.24 + 128) * 0.96 + 10;
+          return [c, c * 1.005, c * 1.015];
+        }
+      },
+      night_flash: {
+        label: 'Night Flash',
+        grainMul: 1.25,
+        css: { br: 1.09, co: 1.18, sa: 1.04, se: 0, hu: 4, gr: 0 },
+        grade: (r, g, b, l) => {
+          const lift = l * 14;
+          return [
+            (r - 118) * 1.16 + 126 + lift * 0.6,
+            (g - 118) * 1.16 + 126 + lift * 0.5,
+            (b - 118) * 1.15 + 129 + (1 - l) * 8
+          ];
+        }
+      },
+      portra_pastel: {
+        label: 'Portra Pastel',
+        grainMul: 0.85,
+        css: { br: 1.06, co: 0.9, sa: 0.88, se: 0.1, hu: 0, gr: 0 },
+        grade: (r, g, b, l) => {
+          const lum = l * 255;
+          const sr = r * 0.86 + lum * 0.14;
+          const sg = g * 0.86 + lum * 0.14;
+          const sb = b * 0.86 + lum * 0.14;
+          const lift = (1 - l) * 18;
+          return [sr * 0.98 + 10 + lift, sg * 0.97 + 7 + lift, sb * 0.95 + 5 + lift];
+        }
+      },
+      cine_teal: {
+        label: 'Cine Teal',
+        grainMul: 1.1,
+        css: { br: 0.99, co: 1.1, sa: 1.08, se: 0.08, hu: -18, gr: 0 },
+        grade: (r, g, b, l) => {
+          const sh = Math.pow(1 - l, 1.3);
+          const hi = Math.pow(l, 1.2);
+          return [
+            ((r + hi * 26 - sh * 22) - 128) * 1.08 + 128,
+            ((g + hi * 8 + sh * 8) - 128) * 1.08 + 128,
+            ((b - hi * 18 + sh * 26) - 128) * 1.08 + 128
+          ];
+        }
+      },
+      expired_sepia: {
+        label: 'Expired Sepia',
+        grainMul: 1.35,
+        css: { br: 1.0, co: 0.88, sa: 0.65, se: 0.68, hu: -6, gr: 0 },
+        grade: (r, g, b, l) => {
+          const lum = l * 255;
+          const sr = lum * 1.06 + 20;
+          const sg = lum * 0.91 + 12;
+          const sb = lum * 0.72 + 6;
+          return [
+            ((r * 0.18 + sr * 0.82) - 128) * 0.88 + 142,
+            ((g * 0.18 + sg * 0.82) - 128) * 0.88 + 140,
+            ((b * 0.18 + sb * 0.82) - 128) * 0.88 + 136
+          ];
+        }
+      },
+      cross_process: {
+        label: 'Cross Process',
+        grainMul: 1.15,
+        css: { br: 1.01, co: 1.22, sa: 1.28, se: 0.06, hu: 14, gr: 0 },
+        grade: (r, g, b, l) => {
+          const sh = 1 - l;
+          const hi = l;
+          const nr = (r - 128) * 1.18 + 128 + hi * 18 - sh * 14;
+          const ng = (g - 128) * 1.18 + 128 - hi * 10 + sh * 12;
+          const nb = (b - 128) * 1.18 + 128 + hi * 12 + sh * 18;
+          return [nr, ng, nb];
+        }
+      },
+      soft_glow: {
+        label: 'Soft Glow',
+        grainMul: 0.75,
+        css: { br: 1.08, co: 0.9, sa: 0.92, se: 0.1, hu: 0, gr: 0 },
+        grade: (r, g, b) => [r * 0.93 + 22, g * 0.92 + 18, b * 0.93 + 20]
+      }
+    };
+
+    const state = {
+      settings: loadSettings(),
+      deviceId: '',
+      usedCount: 0,
+      filter: 'ivory',
+      effects: loadEffects(),
+      lastStampStyle: 'cream',
+      activeDeckTab: 'lensa',
+      grainTileUrl: '',
+      ratio: '3:4',
+      facingMode: 'environment',
+      flash: false,
+      stamp: true,
+      sound: true,
+      stream: null,
+      cameraReady: false,
+      galleryFilter: 'all',
+      localPhotos: [],
+      remotePhotos: [],
+      selectedLightbox: null
+    };
+
+    function loadSettings() {
+      const defaults = {
+        couple: 'Anang & Dinda',
+        akad: '08.00 WIB',
+        resepsi: '09.00 WIB',
+        dateFull: 'Minggu, 03 Januari 2027',
+        venue: 'Kediaman Mempelai Wanita, Jl. Tebu No. 28 RT 03 RW 05, Kec. Pontianak Barat, Kota Pontianak',
+        gasUrl: '',
+        developMode: false
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+      } catch {
+        return defaults;
+      }
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings)); } catch {}
+    }
+
+    /* ============================================================
+       6. Synthesized Mechanical Shutter Sound (Web Audio API)
+       ============================================================ */
+    let audioCtx = null;
+    function playShutterSound() {
+      if (!state.sound) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const duration = 0.055;
+        const len = Math.floor(audioCtx.sampleRate * duration);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1800;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+      } catch {}
+    }
+
+    /* ============================================================
+       7. WebRTC Camera, Film Stocks, Optical Effects & Export Pipeline
+       ============================================================ */
+    function loadEffects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.EFFECTS);
+        if (!raw) return { ...DEFAULT_EFFECTS };
+        const parsed = JSON.parse(raw);
+        const merged = { ...DEFAULT_EFFECTS, ...parsed };
+        if (!FILM_STOCKS[merged.stock]) merged.stock = 'ivory';
+        merged.intensity = Math.max(0, Math.min(100, Number(merged.intensity) || 0));
+        return merged;
+      } catch {
+        return { ...DEFAULT_EFFECTS };
+      }
+    }
+
+    function saveEffects() {
+      try { localStorage.setItem(STORAGE_KEYS.EFFECTS, JSON.stringify(state.effects)); } catch {}
+    }
+
+    function getFilterLabel(key) {
+      return (FILM_STOCKS[key] && FILM_STOCKS[key].label) || 'Natural Ivory';
+    }
+
+    function getEffectsSummary(fx) {
+      const parts = [getFilterLabel(fx.stock)];
+      if (fx.intensity < 100) parts.push(`${fx.intensity}%`);
+      if (fx.vignette === 'soft') parts.push('Vignette lembut');
+      if (fx.vignette === 'heavy') parts.push('Vignette gelap');
+      if (fx.halation === 'soft') parts.push('Halation halus');
+      if (fx.halation === 'strong') parts.push('Halation kuat');
+      if (fx.chroma) parts.push('Aberasi kromatik');
+      if (fx.mist) parts.push('Soft focus');
+      if (fx.tiltShift) parts.push('Tilt shift');
+      if (fx.grain === 'subtle') parts.push('Grain halus');
+      if (fx.grain === 'heavy') parts.push('Grain kasar');
+      if (fx.dust) parts.push('Debu film');
+      if (fx.lightLeak === 'amber') parts.push('Leak amber');
+      if (fx.lightLeak === 'rose') parts.push('Leak rose');
+      if (fx.lightLeak === 'burn') parts.push('Film burn');
+      if (fx.frame === 'polaroid') parts.push('Bingkai Polaroid');
+      if (fx.frame === 'sprocket') parts.push('Film strip');
+      if (fx.stampStyle === 'amber90') parts.push('Amber 90an');
+      if (fx.stampStyle === 'redlab') parts.push('Red lab');
+      if (fx.stampStyle === 'cream') parts.push('Stempel krem');
+      return parts.join(' · ');
+    }
+
+    function buildCssFilter(fx) {
+      const stock = FILM_STOCKS[fx.stock] || FILM_STOCKS.ivory;
+      const t = Math.max(0, Math.min(1, fx.intensity / 100));
+      const lerp = (base, target) => (base + (target - base) * t).toFixed(3);
+      const c = stock.css;
+      const parts = [
+        `brightness(${lerp(1, c.br)})`,
+        `contrast(${lerp(1, c.co)})`,
+        `saturate(${lerp(1, c.sa)})`
+      ];
+      if (c.se > 0) parts.push(`sepia(${lerp(0, c.se)})`);
+      if (c.hu !== 0) parts.push(`hue-rotate(${(c.hu * t).toFixed(1)}deg)`);
+      if (c.gr > 0) parts.push(`grayscale(${lerp(0, c.gr)})`);
+      return parts.join(' ');
+    }
+
+    function generateGrainTile() {
+      const c = document.createElement('canvas');
+      c.width = 160;
+      c.height = 160;
+      const ctx = c.getContext('2d');
+      const img = ctx.createImageData(160, 160);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.max(0, Math.min(255, 128 + (Math.random() - 0.5) * 140));
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      state.grainTileUrl = c.toDataURL('image/png');
+      const layer = document.getElementById('fxGrainLayer');
+      if (layer) layer.style.backgroundImage = `url(${state.grainTileUrl})`;
+    }
+
+    const videoEl = document.getElementById('cameraVideo');
+    const viewfinderFrame = document.getElementById('viewfinderFrame');
+
+    function applyEffectsPreview() {
+      const fx = state.effects;
+      state.filter = fx.stock;
+      state.stamp = fx.stampStyle !== 'off';
+      if (fx.stampStyle !== 'off') state.lastStampStyle = fx.stampStyle;
+
+      videoEl.style.filter = buildCssFilter(fx);
+      videoEl.classList.toggle('mirrored', state.facingMode === 'user');
+
+      // Frame wrapper classes
+      viewfinderFrame.className = 'viewfinder-frame ratio-' + state.ratio.replace(':', '-') +
+        (fx.frame === 'polaroid' ? ' frame-polaroid' : fx.frame === 'sprocket' ? ' frame-sprocket' : '');
+
+      // Optical overlays
+      document.getElementById('fxMistLayer').classList.toggle('on', Boolean(fx.mist));
+      const halEl = document.getElementById('fxHalationLayer');
+      halEl.className = 'fx-layer fx-halation' + (fx.halation !== 'off' ? ` ${fx.halation}` : '');
+      document.getElementById('fxChromaLayer').classList.toggle('on', Boolean(fx.chroma));
+      document.getElementById('fxTiltTop').classList.toggle('on', Boolean(fx.tiltShift));
+      document.getElementById('fxTiltBottom').classList.toggle('on', Boolean(fx.tiltShift));
+
+      // Texture overlays
+      const grainEl = document.getElementById('fxGrainLayer');
+      grainEl.className = 'fx-layer fx-grain' + (fx.grain !== 'off' ? ` ${fx.grain}` : '');
+      document.getElementById('fxDustLayer').classList.toggle('on', Boolean(fx.dust));
+
+      const leakEl = document.getElementById('fxLightLeakLayer');
+      leakEl.className = 'fx-layer fx-lightleak' + (fx.lightLeak !== 'off' ? ` ${fx.lightLeak}` : '');
+
+      const vigEl = document.getElementById('fxVignetteLayer');
+      vigEl.className = 'fx-layer fx-vignette' + (fx.vignette !== 'off' ? ` ${fx.vignette}` : '');
+
+      // Date stamp preview
+      const stampEl = document.getElementById('dateStampPreview');
+      stampEl.className = 'date-stamp-preview tabular-nums';
+      if (fx.stampStyle === 'off') {
+        stampEl.classList.add('hidden');
+      } else if (fx.stampStyle === 'amber90') {
+        stampEl.classList.add('style-amber90');
+        stampEl.textContent = "'27 01 03";
+      } else if (fx.stampStyle === 'redlab') {
+        stampEl.classList.add('style-redlab');
+        stampEl.textContent = "'27 01 03";
+      } else {
+        stampEl.textContent = '03.01.2027';
+      }
+
+      // Polaroid frame caption matches active wedding couple name
+      const polCap = document.getElementById('vfPolaroidCaption');
+      if (polCap) polCap.textContent = `${state.settings.couple || 'Anang & Dinda'} · 03.01.2027`;
+
+      // Active recipe line
+      const recipeLine = document.getElementById('fxRecipeSummary');
+      if (recipeLine) recipeLine.textContent = getEffectsSummary(fx);
+    }
+
+    function syncControlsFromEffects() {
+      const fx = state.effects;
+      document.querySelectorAll('#filmStockRail .filter-option').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.filter === fx.stock));
+      });
+      document.getElementById('fxIntensityRange').value = String(fx.intensity);
+      document.getElementById('fxIntensityVal').textContent = `${fx.intensity}%`;
+
+      document.querySelectorAll('.fx-seg-btn[data-fx]').forEach((btn) => {
+        const key = btn.dataset.fx;
+        btn.setAttribute('aria-pressed', String(fx[key] === btn.dataset.val));
+      });
+
+      document.getElementById('btnFxChroma').setAttribute('aria-pressed', String(Boolean(fx.chroma)));
+      document.getElementById('btnFxMist').setAttribute('aria-pressed', String(Boolean(fx.mist)));
+      document.getElementById('btnFxTilt').setAttribute('aria-pressed', String(Boolean(fx.tiltShift)));
+
+      const dustBtn = document.getElementById('btnFxDust');
+      dustBtn.setAttribute('aria-pressed', String(Boolean(fx.dust)));
+      dustBtn.textContent = fx.dust ? 'Aktif' : 'Mati';
+
+      document.getElementById('fxLightLeakSelect').value = fx.lightLeak;
+      document.getElementById('fxStampSelect').value = fx.stampStyle;
+      document.getElementById('btnToggleStamp').setAttribute('aria-pressed', String(fx.stampStyle !== 'off'));
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((t) => t.stop());
+        state.stream = null;
+      }
+      state.cameraReady = false;
+    }
+
+    async function startCamera() {
+      stopCamera();
+      const fallback = document.getElementById('cameraFallbackOverlay');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('fallbackMessage').textContent = 'Peramban ini tidak mendukung kamera langsung. Silakan unggah foto dari galeri.';
+        fallback.classList.add('visible');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: state.facingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 1600 }
+          },
+          audio: false
+        });
+        state.stream = stream;
+        videoEl.srcObject = stream;
+        applyEffectsPreview();
+        await videoEl.play();
+        state.cameraReady = true;
+        fallback.classList.remove('visible');
+      } catch {
+        document.getElementById('fallbackMessage').textContent = 'Akses kamera diblokir atau tidak tersedia. Anda tetap dapat mengunggah foto dari galeri.';
+        fallback.classList.add('visible');
+      }
+    }
+
+    // Cross-browser smooth blur helper using downscale/upscale passes (no ctx.filter dependency)
+    function createBlurredCanvas(sourceCanvas, scale, passes) {
+      let cur = sourceCanvas;
+      const smallW = Math.max(24, Math.round(sourceCanvas.width * scale));
+      const smallH = Math.max(24, Math.round(sourceCanvas.height * scale));
+      for (let i = 0; i < passes; i++) {
+        const tmp = document.createElement('canvas');
+        tmp.width = smallW;
+        tmp.height = smallH;
+        const tctx = tmp.getContext('2d');
+        tctx.imageSmoothingEnabled = true;
+        tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(cur, 0, 0, smallW, smallH);
+        cur = tmp;
+      }
+      const out = document.createElement('canvas');
+      out.width = sourceCanvas.width;
+      out.height = sourceCanvas.height;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(cur, 0, 0, out.width, out.height);
+      return out;
+    }
+
+    function bakeFilteredJpeg(source, srcW, srcH, mirror) {
+      const fx = state.effects;
+      const stock = FILM_STOCKS[fx.stock] || FILM_STOCKS.ivory;
+      const mix = Math.max(0, Math.min(1, fx.intensity / 100));
+
+      // Step 1: Crop to selected aspect ratio
+      let targetRatio = 3 / 4;
+      if (state.ratio === '4:3') targetRatio = 4 / 3;
+      if (state.ratio === '1:1') targetRatio = 1;
+
+      const srcRatio = srcW / srcH;
+      let cropW = srcW, cropH = srcH, sx = 0, sy = 0;
+      if (srcRatio > targetRatio) {
+        cropW = srcH * targetRatio;
+        sx = (srcW - cropW) / 2;
+      } else {
+        cropH = srcW / targetRatio;
+        sy = (srcH - cropH) / 2;
+      }
+
+      const maxEdge = 1440;
+      const outW = targetRatio >= 1 ? maxEdge : Math.round(maxEdge * targetRatio);
+      const outH = targetRatio >= 1 ? Math.round(maxEdge / targetRatio) : maxEdge;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+
+      if (mirror) {
+        ctx.translate(outW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(source, sx, sy, cropW, cropH, 0, 0, outW, outH);
+      if (mirror) ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      // Step 2: Film color grading blended by intensity
+      const img = ctx.getImageData(0, 0, outW, outH);
+      const d = img.data;
+      if (mix > 0) {
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const graded = stock.grade(r, g, b, l);
+          d[i] = Math.max(0, Math.min(255, r + (graded[0] - r) * mix));
+          d[i + 1] = Math.max(0, Math.min(255, g + (graded[1] - g) * mix));
+          d[i + 2] = Math.max(0, Math.min(255, b + (graded[2] - b) * mix));
+        }
+      }
+
+      // Step 3a: Chromatic aberration (edge-weighted horizontal R/B channel shift)
+      if (fx.chroma) {
+        const srcCopy = new Uint8ClampedArray(d);
+        const halfW = outW / 2;
+        const halfH = outH / 2;
+        const maxShift = Math.max(3, Math.round(outW * 0.0055));
+        for (let y = 0; y < outH; y++) {
+          const ny = (y - halfH) / halfH;
+          const rowOff = y * outW;
+          for (let x = 0; x < outW; x++) {
+            const nx = (x - halfW) / halfW;
+            const edge = Math.min(1, nx * nx * 0.85 + ny * ny * 0.35);
+            const shift = Math.round(edge * maxShift * (nx >= 0 ? 1 : -1));
+            if (shift === 0) continue;
+            const rx = Math.max(0, Math.min(outW - 1, x - shift));
+            const bx = Math.max(0, Math.min(outW - 1, x + shift));
+            const idx = (rowOff + x) * 4;
+            d[idx] = srcCopy[(rowOff + rx) * 4];
+            d[idx + 2] = srcCopy[(rowOff + bx) * 4 + 2];
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      // Step 3b: Soft Focus / Mist diffusion
+      if (fx.mist) {
+        const mistCanvas = createBlurredCanvas(canvas, 0.14, 3);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.25;
+        ctx.drawImage(mistCanvas, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.14;
+        ctx.drawImage(mistCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      // Step 3c: Halation & highlight bloom (warm crimson-amber glow around bright highlights)
+      if (fx.halation !== 'off') {
+        const halW = Math.max(80, Math.round(outW * 0.22));
+        const halH = Math.max(80, Math.round(outH * 0.22));
+        const thresholdCanvas = document.createElement('canvas');
+        thresholdCanvas.width = halW;
+        thresholdCanvas.height = halH;
+        const hctx = thresholdCanvas.getContext('2d');
+        hctx.drawImage(canvas, 0, 0, halW, halH);
+        const hImg = hctx.getImageData(0, 0, halW, halH);
+        const hd = hImg.data;
+        const cutoff = fx.halation === 'strong' ? 168 : 196;
+        for (let i = 0; i < hd.length; i += 4) {
+          const lum = 0.299 * hd[i] + 0.587 * hd[i + 1] + 0.114 * hd[i + 2];
+          if (lum > cutoff) {
+            const strength = Math.min(1, (lum - cutoff) / (255 - cutoff + 1));
+            hd[i] = Math.min(255, hd[i] * 1.15 * strength + 60 * strength);
+            hd[i + 1] = Math.min(255, hd[i + 1] * 0.52 * strength);
+            hd[i + 2] = Math.min(255, hd[i + 2] * 0.22 * strength);
+          } else {
+            hd[i] = hd[i + 1] = hd[i + 2] = 0;
+          }
+        }
+        hctx.putImageData(hImg, 0, 0);
+        const blurredHal = createBlurredCanvas(thresholdCanvas, 0.35, 3);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = fx.halation === 'strong' ? 0.78 : 0.46;
+        ctx.drawImage(blurredHal, 0, 0, outW, outH);
+        ctx.restore();
+      }
+
+      // Step 3d: Tilt Shift (subtle top & bottom focus falloff)
+      if (fx.tiltShift) {
+        const blurredFull = createBlurredCanvas(canvas, 0.18, 2);
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = outW;
+        maskCanvas.height = outH;
+        const mctx = maskCanvas.getContext('2d');
+        mctx.drawImage(blurredFull, 0, 0);
+        mctx.globalCompositeOperation = 'destination-in';
+        const grad = mctx.createLinearGradient(0, 0, 0, outH);
+        grad.addColorStop(0.0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.24, 'rgba(0,0,0,0.68)');
+        grad.addColorStop(0.38, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.62, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.76, 'rgba(0,0,0,0.68)');
+        grad.addColorStop(1.0, 'rgba(0,0,0,1)');
+        mctx.fillStyle = grad;
+        mctx.fillRect(0, 0, outW, outH);
+        ctx.drawImage(maskCanvas, 0, 0);
+      }
+
+      // Step 4: Procedural luminance-weighted film grain & optional dust/scratches
+      if (fx.grain !== 'off') {
+        const baseAmp = fx.grain === 'heavy' ? 28 : 11;
+        const amp = baseAmp * stock.grainMul;
+        const gImg = ctx.getImageData(0, 0, outW, outH);
+        const gd = gImg.data;
+        const isMono = fx.stock === 'mono_400';
+        for (let i = 0; i < gd.length; i += 4) {
+          const lum = (0.299 * gd[i] + 0.587 * gd[i + 1] + 0.114 * gd[i + 2]) / 255;
+          const weight = 1 - Math.abs(lum - 0.5) * 0.85;
+          const n = (Math.random() - 0.5) * amp * weight;
+          if (isMono) {
+            gd[i] = Math.max(0, Math.min(255, gd[i] + n));
+            gd[i + 1] = Math.max(0, Math.min(255, gd[i + 1] + n));
+            gd[i + 2] = Math.max(0, Math.min(255, gd[i + 2] + n));
+          } else {
+            gd[i] = Math.max(0, Math.min(255, gd[i] + n + (Math.random() - 0.5) * amp * 0.12));
+            gd[i + 1] = Math.max(0, Math.min(255, gd[i + 1] + n));
+            gd[i + 2] = Math.max(0, Math.min(255, gd[i + 2] + n + (Math.random() - 0.5) * amp * 0.12));
+          }
+        }
+        ctx.putImageData(gImg, 0, 0);
+      }
+
+      if (fx.dust) {
+        ctx.save();
+        for (let i = 0; i < 28; i++) {
+          const dx = Math.random() * outW;
+          const dy = Math.random() * outH;
+          const dr = 0.6 + Math.random() * 1.9;
+          ctx.fillStyle = Math.random() > 0.35
+            ? `rgba(250, 245, 236, ${(0.28 + Math.random() * 0.42).toFixed(2)})`
+            : `rgba(28, 22, 18, ${(0.25 + Math.random() * 0.3).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let s = 0; s < 2; s++) {
+          const lx = outW * (0.2 + Math.random() * 0.6);
+          ctx.strokeStyle = 'rgba(252, 246, 234, 0.2)';
+          ctx.lineWidth = Math.max(1, outW * 0.0012);
+          ctx.beginPath();
+          ctx.moveTo(lx, 0);
+          ctx.lineTo(lx + (Math.random() - 0.5) * 18, outH);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Step 5: Light leak overlay
+      if (fx.lightLeak !== 'off') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        if (fx.lightLeak === 'amber') {
+          const g1 = ctx.createRadialGradient(0, outH * 0.42, 0, 0, outH * 0.42, outW * 0.68);
+          g1.addColorStop(0, 'rgba(255, 148, 54, 0.52)');
+          g1.addColorStop(0.5, 'rgba(255, 92, 28, 0.2)');
+          g1.addColorStop(1, 'rgba(255, 92, 28, 0)');
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, outW, outH);
+          const g2 = ctx.createRadialGradient(outW, outH * 0.88, 0, outW, outH * 0.88, outW * 0.5);
+          g2.addColorStop(0, 'rgba(255, 188, 92, 0.28)');
+          g2.addColorStop(1, 'rgba(255, 188, 92, 0)');
+          ctx.fillStyle = g2;
+          ctx.fillRect(0, 0, outW, outH);
+        } else if (fx.lightLeak === 'rose') {
+          const g1 = ctx.createRadialGradient(outW, outH * 0.24, 0, outW, outH * 0.24, outW * 0.66);
+          g1.addColorStop(0, 'rgba(255, 108, 136, 0.48)');
+          g1.addColorStop(0.55, 'rgba(255, 172, 120, 0.22)');
+          g1.addColorStop(1, 'rgba(255, 172, 120, 0)');
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, outW, outH);
+          const g2 = ctx.createRadialGradient(outW * 0.08, outH * 0.9, 0, outW * 0.08, outH * 0.9, outW * 0.55);
+          g2.addColorStop(0, 'rgba(242, 134, 152, 0.3)');
+          g2.addColorStop(1, 'rgba(242, 134, 152, 0)');
+          ctx.fillStyle = g2;
+          ctx.fillRect(0, 0, outW, outH);
+        } else if (fx.lightLeak === 'burn') {
+          const g1 = ctx.createLinearGradient(0, 0, outW * 0.48, 0);
+          g1.addColorStop(0, 'rgba(255, 214, 132, 0.66)');
+          g1.addColorStop(0.28, 'rgba(255, 84, 36, 0.46)');
+          g1.addColorStop(0.6, 'rgba(196, 24, 42, 0.22)');
+          g1.addColorStop(1, 'rgba(196, 24, 42, 0)');
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, outW, outH);
+        }
+        ctx.restore();
+      }
+
+      // Step 6: Darkroom Vignette
+      if (fx.vignette !== 'off') {
+        ctx.save();
+        const radius = Math.hypot(outW, outH) * 0.54;
+        const innerR = radius * (fx.vignette === 'heavy' ? 0.3 : 0.46);
+        const vigGrad = ctx.createRadialGradient(outW / 2, outH / 2, innerR, outW / 2, outH / 2, radius);
+        vigGrad.addColorStop(0, 'rgba(16, 12, 10, 0)');
+        vigGrad.addColorStop(1, fx.vignette === 'heavy' ? 'rgba(14, 10, 8, 0.74)' : 'rgba(18, 14, 10, 0.38)');
+        ctx.fillStyle = vigGrad;
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.restore();
+      }
+
+      // Step 7: Quartz Date Stamp
+      if (fx.stampStyle !== 'off') {
+        ctx.save();
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        const px = outW - Math.round(outW * 0.045);
+        const py = outH - Math.round(outH * 0.038);
+        if (fx.stampStyle === 'amber90') {
+          ctx.font = `700 ${Math.round(outW * 0.034)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillStyle = '#FF9A3C';
+          ctx.shadowColor = 'rgba(255, 72, 16, 0.92)';
+          ctx.shadowBlur = 14;
+          ctx.fillText("'27 01 03", px, py);
+          ctx.shadowBlur = 5;
+          ctx.fillText("'27 01 03", px, py);
+        } else if (fx.stampStyle === 'redlab') {
+          ctx.font = `700 ${Math.round(outW * 0.034)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillStyle = '#FF4A4A';
+          ctx.shadowColor = 'rgba(196, 16, 30, 0.95)';
+          ctx.shadowBlur = 14;
+          ctx.fillText("'27 01 03", px, py);
+          ctx.shadowBlur = 5;
+          ctx.fillText("'27 01 03", px, py);
+        } else {
+          ctx.font = `600 ${Math.round(outW * 0.038)}px "Cormorant Garamond", Georgia, serif`;
+          ctx.fillStyle = '#F3E5C2';
+          ctx.shadowColor = 'rgba(20, 18, 12, 0.72)';
+          ctx.shadowBlur = 10;
+          ctx.fillText('03.01.2027', px, py);
+        }
+        ctx.restore();
+      }
+
+      // Step 8: Optional Polaroid White or 35mm Film Strip Sprocket border
+      let outCanvas = canvas;
+      if (fx.frame === 'polaroid') {
+        const padSide = Math.round(outW * 0.065);
+        const padTop = Math.round(outW * 0.065);
+        const padBottom = Math.round(outW * 0.21);
+        outCanvas = document.createElement('canvas');
+        outCanvas.width = outW + padSide * 2;
+        outCanvas.height = outH + padTop + padBottom;
+        const pctx = outCanvas.getContext('2d');
+        pctx.fillStyle = '#FAFAF8';
+        pctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        pctx.drawImage(canvas, padSide, padTop);
+        pctx.strokeStyle = 'rgba(43, 47, 46, 0.14)';
+        pctx.lineWidth = 2;
+        pctx.strokeRect(padSide, padTop, outW, outH);
+        pctx.fillStyle = '#3A403E';
+        pctx.textAlign = 'center';
+        pctx.textBaseline = 'middle';
+        pctx.font = `italic 600 ${Math.round(outW * 0.052)}px "Cormorant Garamond", Georgia, serif`;
+        const couple = (state.settings && state.settings.couple) ? state.settings.couple : 'Anang & Dinda';
+        pctx.fillText(`${couple}  ·  03.01.2027`, outCanvas.width / 2, padTop + outH + padBottom * 0.5);
+      } else if (fx.frame === 'sprocket') {
+        const railW = Math.round(outW * 0.115);
+        const padY = Math.round(outH * 0.025);
+        outCanvas = document.createElement('canvas');
+        outCanvas.width = outW + railW * 2;
+        outCanvas.height = outH + padY * 2;
+        const sctx = outCanvas.getContext('2d');
+        sctx.fillStyle = '#151716';
+        sctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        sctx.drawImage(canvas, railW, padY);
+
+        const holeCount = Math.max(6, Math.round(outCanvas.height / 140));
+        const holeW = Math.round(railW * 0.44);
+        const holeH = Math.round((outCanvas.height / holeCount) * 0.52);
+        const holeGap = (outCanvas.height - holeCount * holeH) / (holeCount + 1);
+        const holeR = Math.max(4, Math.round(holeW * 0.22));
+        sctx.fillStyle = '#2E3130';
+        for (let i = 0; i < holeCount; i++) {
+          const hy = holeGap + i * (holeH + holeGap);
+          sctx.beginPath();
+          sctx.roundRect(Math.round((railW - holeW) / 2), hy, holeW, holeH, holeR);
+          sctx.fill();
+          sctx.beginPath();
+          sctx.roundRect(railW + outW + Math.round((railW - holeW) / 2), hy, holeW, holeH, holeR);
+          sctx.fill();
+        }
+        // Subtle warm edge film markings
+        sctx.save();
+        sctx.fillStyle = 'rgba(210, 179, 118, 0.72)';
+        sctx.font = `600 ${Math.round(railW * 0.2)}px "Plus Jakarta Sans", sans-serif`;
+        sctx.textAlign = 'center';
+        sctx.translate(railW * 0.5, outCanvas.height * 0.5);
+        sctx.rotate(-Math.PI / 2);
+        sctx.fillText('AD 400  ·  03.01.27', 0, 0);
+        sctx.restore();
+      }
+
+      // Step 9: EXIF-free JPEG export
+      return outCanvas.toDataURL('image/jpeg', 0.86);
+    }
+
+    /* ============================================================
+       8. Capture, Local Save & Google Drive Background Sync
+       ============================================================ */
+    let polaroidToastTimer = null;
+    function showPolaroidToast(dataUrl, seq, statusText) {
+      const box = document.getElementById('polaroidToast');
+      document.getElementById('polaroidToastImg').src = dataUrl;
+      document.getElementById('polaroidToastTitle').textContent = `Foto #${seq}`;
+      document.getElementById('polaroidToastStatus').textContent = statusText;
+      box.classList.add('visible');
+      clearTimeout(polaroidToastTimer);
+      polaroidToastTimer = setTimeout(() => box.classList.remove('visible'), 3600);
+    }
+
+    let simpleToastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastSimple');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(simpleToastTimer);
+      simpleToastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function setSyncStatus(msg, cls = '') {
+      const bar = document.getElementById('syncStatusBar');
+      bar.className = 'sync-status-bar' + (cls ? ` ${cls}` : '');
+      document.getElementById('syncStatusText').textContent = msg;
+    }
+
+    async function handleCapturedDataUrl(dataUrl) {
+      if (state.usedCount >= MAX_PHOTOS_PER_DEVICE) return;
+
+      const now = Date.now();
+      const localId = `local_${now}_${Math.floor(Math.random() * 999)}`;
+      const existing = await dbGetAllPhotos();
+      const seq = existing.length + 1;
+
+      const localPhoto = {
+        id: localId,
+        sequence: seq,
+        url: dataUrl,
+        filter: getFilterLabel(state.effects.stock),
+        effects: { ...state.effects },
+        effectsSummary: getEffectsSummary(state.effects),
+        createdAt: now,
+        synced: false
+      };
+
+      await dbPutPhoto(localPhoto);
+      await setUsedCount(state.usedCount + 1);
+      showPolaroidToast(dataUrl, seq, state.settings.gasUrl ? 'Menyimpan...' : 'Tersimpan lokal');
+
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl) {
+        setSyncStatus('Tersimpan di perangkat lokal.', 'ok');
+        return;
+      }
+
+      setSyncStatus('Menyinkronkan ke Google Drive...', '');
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upload',
+            deviceId: state.deviceId,
+            filter: localPhoto.filter,
+            effectsSummary: localPhoto.effectsSummary,
+            imageBase64: dataUrl
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          localPhoto.synced = true;
+          localPhoto.remoteId = data.id;
+          await dbPutPhoto(localPhoto);
+          if (typeof data.used === 'number') await setUsedCount(data.used);
+          setSyncStatus('Foto berhasil tersimpan di Google Drive.', 'ok');
+          document.getElementById('polaroidToastStatus').textContent = 'Tersinkron';
+        } else if (data && data.error === 'LIMIT_REACHED') {
+          await setUsedCount(MAX_PHOTOS_PER_DEVICE);
+          setSyncStatus('Batas 10 foto per perangkat telah tercapai.', 'error');
+        } else {
+          setSyncStatus('Tersimpan lokal. Sinkronisasi Drive tertunda.', 'error');
+        }
+      } catch {
+        setSyncStatus('Tersimpan lokal. Gagal menghubungi Google Drive.', 'error');
+        document.getElementById('polaroidToastStatus').textContent = 'Lokal';
+      }
+    }
+
+    /* ============================================================
+       9. Quota UI, Server Sync & Polaroid Gallery Renderer
+       ============================================================ */
+    function renderQuotaUI() {
+      const remaining = Math.max(0, MAX_PHOTOS_PER_DEVICE - state.usedCount);
+      const label = document.getElementById('quotaLabelText');
+      if (label) {
+        label.textContent = remaining === 0
+          ? `Kuota habis (${MAX_PHOTOS_PER_DEVICE}/${MAX_PHOTOS_PER_DEVICE} foto terpakai)`
+          : `Sisa ${remaining} dari ${MAX_PHOTOS_PER_DEVICE} foto anonim`;
+      }
+
+      const dotsWrap = document.getElementById('quotaDots');
+      if (dotsWrap) {
+        dotsWrap.innerHTML = Array.from({ length: MAX_PHOTOS_PER_DEVICE }, (_, i) =>
+          `<span class="quota-dot${i < state.usedCount ? ' used' : ''}"></span>`
+        ).join('');
+      }
+
+      const countText = document.getElementById('shutterCountText');
+      if (countText) countText.textContent = `${remaining}/${MAX_PHOTOS_PER_DEVICE}`;
+
+      const shutterBtn = document.getElementById('btnShutter');
+      if (shutterBtn) shutterBtn.disabled = remaining === 0;
+
+      const uploadBtn = document.getElementById('btnOpenGalleryUpload');
+      if (uploadBtn) uploadBtn.disabled = remaining === 0;
+
+      const doneOverlay = document.getElementById('quotaDoneOverlay');
+      if (doneOverlay) doneOverlay.classList.toggle('visible', remaining === 0);
+    }
+
+    async function syncQuotaFromServer() {
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl || !state.deviceId) return;
+      try {
+        const res = await fetch(`${gasUrl}?action=quota&deviceId=${encodeURIComponent(state.deviceId)}`);
+        const data = await res.json();
+        if (data && data.ok && typeof data.used === 'number') {
+          await setUsedCount(Math.max(state.usedCount, data.used));
+        }
+      } catch {}
+    }
+
+    async function loadAndRenderGallery() {
+      const grid = document.getElementById('polaroidGrid');
+      const emptyState = document.getElementById('galleryEmptyState');
+      const summary = document.getElementById('gallerySummaryText');
+      if (!grid || !emptyState || !summary) return;
+
+      const localList = await dbGetAllPhotos();
+      state.localPhotos = localList;
+
+      let remoteDevelopMode = false;
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (gasUrl) {
+        try {
+          const res = await fetch(`${gasUrl}?action=list`);
+          const data = await res.json();
+          if (data && data.ok) {
+            remoteDevelopMode = Boolean(data.developMode);
+            state.remotePhotos = Array.isArray(data.items)
+              ? data.items.map((item) => ({ ...item, synced: true, remoteId: item.id }))
+              : [];
+          }
+        } catch {}
+      } else {
+        state.remotePhotos = [];
+      }
+
+      const localRemoteIds = new Set(localList.map((p) => p.remoteId).filter(Boolean));
+      const uniqueRemote = state.remotePhotos.filter((p) => !localRemoteIds.has(p.id));
+
+      let combined = [];
+      if (state.galleryFilter === 'local') {
+        combined = [...localList];
+      } else if (state.galleryFilter === 'synced') {
+        combined = [
+          ...localList.filter((p) => p.synced),
+          ...uniqueRemote
+        ];
+      } else {
+        combined = [...localList, ...uniqueRemote];
+      }
+      combined.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const hideForDevelop = isGuestMode && (state.settings.developMode || remoteDevelopMode);
+      summary.textContent = hideForDevelop
+        ? `${combined.length} foto sedang dicuci`
+        : `${combined.length} foto terkumpul`;
+
+      emptyState.classList.toggle('visible', combined.length === 0);
+      if (combined.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      const escAttr = (val) => String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+      grid.innerHTML = combined.map((p, idx) => {
+        const seq = p.sequence || (combined.length - idx);
+        const dt = new Date(p.createdAt || Date.now());
+        const timeStr = dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+        if (hideForDevelop) {
+          return `
+            <article class="polaroid-card" aria-label="Foto #${seq} sedang dicuci">
+              <div class="developing-envelope">
+                <p class="developing-envelope-title">Sedang dicuci</p>
+                <p class="developing-envelope-sub">Foto akan ditampilkan setelah acara selesai.</p>
+              </div>
+              <div class="polaroid-caption">
+                <span>Foto #${seq}</span>
+                <span>Tersimpan</span>
+              </div>
+            </article>
+          `;
+        }
+
+        const isFramed = Boolean(p.effects && (p.effects.frame === 'polaroid' || p.effects.frame === 'sprocket'));
+        return `
+          <article class="polaroid-card" data-photo-id="${escAttr(p.id)}" data-seq="${seq}" data-time="${timeStr}" role="button" tabindex="0">
+            <div class="polaroid-img-wrap${isFramed ? ' framed' : ''}">
+              <img src="${escAttr(p.url)}" alt="Foto pernikahan #${seq}" loading="lazy" />
+            </div>
+            <div class="polaroid-caption">
+              <span>Foto #${seq} &middot; ${timeStr}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.polaroid-card[data-photo-id]').forEach((card) => {
+        const openItem = () => {
+          const id = card.dataset.photoId;
+          const item = combined.find((x) => String(x.id) === id);
+          if (!item) return;
+          state.selectedLightbox = { ...item, seq: card.dataset.seq, timeStr: card.dataset.time };
+          document.getElementById('lightboxImg').src = item.url;
+          document.getElementById('lightboxCaptionTitle').textContent = `Foto #${card.dataset.seq}`;
+          document.getElementById('lightboxCaptionTime').textContent = card.dataset.time;
+          const fxSum = document.getElementById('lightboxEffectsSummary');
+          if (fxSum) {
+            fxSum.textContent = item.effectsSummary || item.filter || '';
+            fxSum.style.display = fxSum.textContent ? 'block' : 'none';
+          }
+          document.getElementById('btnLightboxDelete').style.display = isGuestMode ? 'none' : 'inline-flex';
+          document.getElementById('lightboxModal').classList.add('open');
+        };
+        card.addEventListener('click', openItem);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openItem();
+          }
+        });
+      });
+    }
+
+    /* ============================================================
+       10. Printable Wedding QR Table Card Generator (HTML5 Canvas)
+       ============================================================ */
+    function buildGuestUrl() {
+      const raw = document.getElementById('inputQrBaseUrl').value.trim() || window.location.href;
+      try {
+        const u = new URL(raw);
+        u.searchParams.set('mode', 'guest');
+        return u.toString();
+      } catch {
+        return raw.includes('?') ? `${raw}&mode=guest` : `${raw}?mode=guest`;
+      }
+    }
+
+    function drawMiniBlossom(ctx, x, y, r, colorInner, colorOuter) {
+      ctx.save();
+      ctx.translate(x, y);
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+        ctx.fillStyle = colorOuter;
+        ctx.beginPath();
+        ctx.ellipse(r * 0.48, 0, r * 0.56, r * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = colorInner;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawQrCard() {
+      const canvas = document.getElementById('qrCardCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Marble base
+      if (!marbleCanvasCache) marbleCanvasCache = renderMarbleCanvas(480, 480, 20270103);
+      ctx.drawImage(marbleCanvasCache, 0, 0, w, h);
+
+      // Corner botanical accents
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      // Left leaves
+      ctx.fillStyle = '#3B6460';
+      ctx.beginPath(); ctx.ellipse(26, 260, 110, 38, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(38, 410, 120, 40, 0.45, 0, Math.PI * 2); ctx.fill();
+      drawMiniBlossom(ctx, 56, 210, 74, '#A95F65', '#E3B3B2');
+      drawMiniBlossom(ctx, 42, 390, 62, '#668FB0', '#93B7D3');
+
+      // Right leaves & cream peony
+      ctx.fillStyle = '#274C49';
+      ctx.beginPath(); ctx.ellipse(w - 30, 320, 110, 36, 0.5, 0, Math.PI * 2); ctx.fill();
+      drawMiniBlossom(ctx, w - 42, 260, 76, '#D9CBA0', '#F2EBD1');
+      drawMiniBlossom(ctx, w - 58, h - 120, 68, '#C78283', '#E2AEA9');
+      ctx.restore();
+
+      // Delicate inner border
+      ctx.strokeStyle = 'rgba(43, 47, 46, 0.24)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, w - 84, h - 84);
+
+      // Header text
+      ctx.fillStyle = '#2B2F2E';
+      ctx.textAlign = 'center';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('WEDDING INVITATION', w / 2, 126);
+
+      // Signature Monogram Capsule (03/01 [AD] 20/27)
+      const cx = w / 2;
+      const cy = 264;
+      ctx.strokeStyle = '#2B2F2E';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(cx - 64, cy - 96, 128, 192, 64);
+      ctx.stroke();
+
+      const goldGrad = ctx.createLinearGradient(cx - 50, cy - 60, cx + 50, cy + 60);
+      goldGrad.addColorStop(0, '#D2B376');
+      goldGrad.addColorStop(0.5, '#9E7A3C');
+      goldGrad.addColorStop(1, '#C7A463');
+
+      ctx.fillStyle = goldGrad;
+      ctx.font = '600 84px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('A', cx - 18, cy - 2);
+      ctx.fillText('D', cx + 22, cy + 62);
+
+      ctx.fillStyle = '#2B2F2E';
+      ctx.font = '700 34px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('03', cx - 118, cy - 10);
+      ctx.fillText('01', cx - 118, cy + 32);
+      ctx.fillText('20', cx + 118, cy - 10);
+      ctx.fillText('27', cx + 118, cy + 32);
+
+      // Couple Name
+      ctx.fillStyle = '#2B2F2E';
+      ctx.font = 'italic 600 78px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(state.settings.couple || 'Anang & Dinda', cx, 456);
+
+      // QR Code Frame
+      const qrBox = 370;
+      const qrX = cx - qrBox / 2;
+      const qrY = 505;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(qrX, qrY, qrBox, qrBox);
+      ctx.strokeStyle = 'rgba(43, 47, 46, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(qrX, qrY, qrBox, qrBox);
+
+      const guestUrl = buildGuestUrl();
+      const notice = document.getElementById('qrStatusNotice');
+      if (typeof window.qrcode === 'function') {
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(guestUrl);
+          qr.make();
+          const count = qr.getModuleCount();
+          const cell = (qrBox - 44) / count;
+          ctx.fillStyle = '#2B2F2E';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(qrX + 22 + c * cell, qrY + 22 + r * cell, Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+          notice.textContent = 'QR mengarah langsung ke mode tamu (?mode=guest).';
+        } catch {
+          drawQrOfflineText(ctx, cx, qrY + qrBox / 2);
+          notice.textContent = 'Pustaka QR gagal membuat kode.';
+        }
+      } else {
+        drawQrOfflineText(ctx, cx, qrY + qrBox / 2);
+        notice.textContent = 'Menunggu pustaka QR termuat (membutuhkan koneksi internet).';
+      }
+
+      // Instruction line
+      ctx.fillStyle = '#836228';
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Bagikan hingga 10 foto anonim terbaikmu', cx, 946);
+
+      // Footer Akad & Resepsi
+
+
+      // Footer Akad & Resepsi
+      ctx.fillStyle = '#2B2F2E';
+      ctx.font = '600 26px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(`Akad Nikah: ${state.settings.akad}  |  Resepsi: ${state.settings.resepsi}`, cx, 1024);
+
+      ctx.fillStyle = '#535C59';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(state.settings.dateFull, cx, 1068);
+
+      ctx.font = '400 18px "Plus Jakarta Sans", sans-serif';
+      const venueLines = wrapText(state.settings.venue, 58);
+      venueLines.slice(0, 2).forEach((line, idx) => {
+        ctx.fillText(line, cx, 1112 + idx * 28);
+      });
+    }
+
+    function drawQrOfflineText(ctx, cx, cy) {
+      ctx.fillStyle = '#535C59';
+      ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('QR belum tersedia (offline)', cx, cy);
+    }
+
+    function wrapText(text, maxChars) {
+      const words = String(text || '').split(' ');
+      const lines = [];
+      let cur = '';
+      words.forEach((w) => {
+        if ((cur + ' ' + w).trim().length > maxChars) {
+          lines.push(cur.trim());
+          cur = w;
+        } else {
+          cur = (cur + ' ' + w).trim();
+        }
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    /* ============================================================
+       11. Navigation, Settings & Events Wiring
+       ============================================================ */
+    function switchView(view) {
+      if (isGuestMode && view === 'pengaturan') return;
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.setAttribute('aria-selected', String(t.dataset.view === view));
+      });
+      document.querySelectorAll('.view-panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `view${view.charAt(0).toUpperCase() + view.slice(1)}`);
+      });
+      if (view === 'galeri') loadAndRenderGallery();
+      if (view === 'pengaturan') drawQrCard();
+    }
+
+    function applySettingsToUI() {
+      document.getElementById('topBrandName').textContent = state.settings.couple;
+      document.getElementById('heroCoupleTitle').textContent = state.settings.couple;
+      document.getElementById('inputCouple').value = state.settings.couple;
+      document.getElementById('inputAkad').value = state.settings.akad;
+      document.getElementById('inputResepsi').value = state.settings.resepsi;
+      document.getElementById('inputDateFull').value = state.settings.dateFull;
+      document.getElementById('inputVenue').value = state.settings.venue;
+      document.getElementById('inputGasUrl').value = state.settings.gasUrl;
+
+      const devBtn = document.getElementById('switchDevelopMode');
+      devBtn.setAttribute('aria-pressed', String(state.settings.developMode));
+      devBtn.textContent = state.settings.developMode ? 'Aktif' : 'Mati';
+
+      const status = document.getElementById('gasStatusLine');
+      if (state.settings.gasUrl.trim()) {
+        status.textContent = 'Terhubung ke Google Apps Script. Tekan Uji Koneksi untuk verifikasi.';
+        status.className = 'status-line ok';
+      } else {
+        status.textContent = 'Mode lokal aktif (foto tersimpan di IndexedDB perangkat ini).';
+        status.className = 'status-line';
+      }
+    }
+
+    // Sticky top bar transition on scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('topBar').classList.toggle('scrolled', window.scrollY > 14);
+    }, { passive: true });
+
+    // Guest mode hides Pengaturan & QR
+    if (isGuestMode) {
+      document.getElementById('tabPengaturan').classList.add('hidden-guest');
+    }
+
+    document.querySelectorAll('.nav-tab').forEach((tab) => {
+      tab.addEventListener('click', () => switchView(tab.dataset.view));
+    });
+    document.getElementById('brandLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      switchView('kamera');
+    });
+    document.getElementById('btnDoneToGallery').addEventListener('click', () => switchView('galeri'));
+    document.getElementById('btnEmptyOpenCamera').addEventListener('click', () => switchView('kamera'));
+
+    // Film stock selector rail
+    document.querySelectorAll('#filmStockRail .filter-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.effects.stock = btn.dataset.filter;
+        saveEffects();
+        syncControlsFromEffects();
+        applyEffectsPreview();
+      });
+    });
+
+    // Camera deck tabs (Lensa & optik vs Tekstur & bingkai)
+    document.querySelectorAll('.deck-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.deck;
+        state.activeDeckTab = target;
+        document.querySelectorAll('.deck-tab').forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        document.getElementById('fxPanelLensa').classList.toggle('active', target === 'lensa');
+        document.getElementById('fxPanelTekstur').classList.toggle('active', target === 'tekstur');
+      });
+    });
+
+    // Intensity slider
+    document.getElementById('fxIntensityRange').addEventListener('input', (e) => {
+      state.effects.intensity = Number(e.target.value);
+      document.getElementById('fxIntensityVal').textContent = `${state.effects.intensity}%`;
+      saveEffects();
+      applyEffectsPreview();
+    });
+
+    // Segmented effect controls (vignette, halation, grain, frame)
+    document.querySelectorAll('.fx-seg-btn[data-fx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.effects[btn.dataset.fx] = btn.dataset.val;
+        saveEffects();
+        syncControlsFromEffects();
+        applyEffectsPreview();
+      });
+    });
+
+    // Toggleable optical & texture effects
+    document.getElementById('btnFxChroma').addEventListener('click', () => {
+      state.effects.chroma = !state.effects.chroma;
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+    });
+    document.getElementById('btnFxMist').addEventListener('click', () => {
+      state.effects.mist = !state.effects.mist;
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+    });
+    document.getElementById('btnFxTilt').addEventListener('click', () => {
+      state.effects.tiltShift = !state.effects.tiltShift;
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+    });
+    document.getElementById('btnFxDust').addEventListener('click', () => {
+      state.effects.dust = !state.effects.dust;
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+    });
+
+    // Select controls for light leak & date stamp style
+    document.getElementById('fxLightLeakSelect').addEventListener('change', (e) => {
+      state.effects.lightLeak = e.target.value;
+      saveEffects();
+      applyEffectsPreview();
+    });
+    document.getElementById('fxStampSelect').addEventListener('change', (e) => {
+      state.effects.stampStyle = e.target.value;
+      if (state.effects.stampStyle !== 'off') state.lastStampStyle = state.effects.stampStyle;
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+    });
+
+    // Random cohesive analog recipe & Reset
+    document.getElementById('btnRandomEffects').addEventListener('click', () => {
+      const stocks = Object.keys(FILM_STOCKS);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      state.effects = {
+        stock: pick(stocks),
+        intensity: pick([75, 85, 95, 100]),
+        vignette: pick(['off', 'soft', 'soft', 'heavy']),
+        halation: pick(['off', 'soft', 'soft', 'strong']),
+        chroma: Math.random() < 0.35,
+        mist: Math.random() < 0.4,
+        tiltShift: Math.random() < 0.25,
+        grain: pick(['subtle', 'subtle', 'heavy']),
+        dust: Math.random() < 0.3,
+        lightLeak: pick(['off', 'off', 'amber', 'rose', 'burn']),
+        frame: pick(['none', 'none', 'polaroid', 'sprocket']),
+        stampStyle: pick(['cream', 'amber90', 'redlab', 'off'])
+      };
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+      showToast(`Resep acak: ${getFilterLabel(state.effects.stock)}`);
+    });
+
+    document.getElementById('btnResetEffects').addEventListener('click', () => {
+      state.effects = { ...DEFAULT_EFFECTS };
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+      showToast('Efek dikembalikan ke standar');
+    });
+
+    // Aspect ratio
+    document.querySelectorAll('.ratio-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.ratio = btn.dataset.ratio;
+        document.querySelectorAll('.ratio-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        applyEffectsPreview();
+      });
+    });
+
+    // Utility toggles
+    document.getElementById('btnToggleFlash').addEventListener('click', (e) => {
+      state.flash = !state.flash;
+      e.currentTarget.setAttribute('aria-pressed', String(state.flash));
+    });
+    document.getElementById('btnToggleStamp').addEventListener('click', () => {
+      if (state.effects.stampStyle === 'off') {
+        state.effects.stampStyle = state.lastStampStyle || 'cream';
+      } else {
+        state.lastStampStyle = state.effects.stampStyle;
+        state.effects.stampStyle = 'off';
+      }
+      saveEffects();
+      syncControlsFromEffects();
+      applyEffectsPreview();
+    });
+    document.getElementById('btnFlipCamera').addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+    document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+      state.sound = !state.sound;
+      e.currentTarget.setAttribute('aria-pressed', String(state.sound));
+    });
+
+    // Shutter & Gallery upload
+    document.getElementById('btnShutter').addEventListener('click', async () => {
+      if (state.usedCount >= MAX_PHOTOS_PER_DEVICE) return;
+      if (!state.cameraReady || !videoEl.videoWidth) {
+        document.getElementById('galleryFileInput').click();
+        return;
+      }
+      if (state.flash) {
+        const f = document.getElementById('flashOverlay');
+        f.classList.add('firing');
+        setTimeout(() => f.classList.remove('firing'), 140);
+      }
+      playShutterSound();
+      const dataUrl = bakeFilteredJpeg(videoEl, videoEl.videoWidth, videoEl.videoHeight, state.facingMode === 'user');
+      await handleCapturedDataUrl(dataUrl);
+    });
+
+    document.getElementById('btnRetryCamera').addEventListener('click', startCamera);
+    document.getElementById('btnOpenGalleryUpload').addEventListener('click', () => document.getElementById('galleryFileInput').click());
+    document.getElementById('btnFallbackUpload').addEventListener('click', () => document.getElementById('galleryFileInput').click());
+
+    document.getElementById('galleryFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || state.usedCount >= MAX_PHOTOS_PER_DEVICE) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          playShutterSound();
+          const dataUrl = bakeFilteredJpeg(img, img.width, img.height, false);
+          await handleCapturedDataUrl(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Gallery filters & Lightbox
+    document.querySelectorAll('.gallery-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.galleryFilter = btn.dataset.gfilter;
+        document.querySelectorAll('.gallery-filter-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        loadAndRenderGallery();
+      });
+    });
+    document.getElementById('btnRefreshGallery').addEventListener('click', loadAndRenderGallery);
+    document.getElementById('btnLightboxClose').addEventListener('click', () => {
+      document.getElementById('lightboxModal').classList.remove('open');
+    });
+    document.getElementById('btnLightboxDownload').addEventListener('click', () => {
+      const item = state.selectedLightbox;
+      if (!item) return;
+      const a = document.createElement('a');
+      a.href = item.url;
+      a.download = `anang-dinda-foto-${item.seq || 1}.jpg`;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+    document.getElementById('btnLightboxDelete').addEventListener('click', async () => {
+      const item = state.selectedLightbox;
+      if (!item || isGuestMode) return;
+      await dbDeletePhoto(item.id);
+      if (state.settings.gasUrl && item.remoteId) {
+        try {
+          await fetch(state.settings.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'delete', photoId: item.remoteId })
+          });
+        } catch {}
+      }
+      document.getElementById('lightboxModal').classList.remove('open');
+      showToast('Foto dihapus');
+      loadAndRenderGallery();
+    });
+
+    // Settings
+    document.getElementById('switchDevelopMode').addEventListener('click', () => {
+      state.settings.developMode = !state.settings.developMode;
+      saveSettings();
+      applySettingsToUI();
+    });
+
+    document.getElementById('btnSaveSettings').addEventListener('click', async () => {
+      state.settings.couple = document.getElementById('inputCouple').value.trim() || 'Anang & Dinda';
+      state.settings.akad = document.getElementById('inputAkad').value.trim() || '08.00 WIB';
+      state.settings.resepsi = document.getElementById('inputResepsi').value.trim() || '09.00 WIB';
+      state.settings.dateFull = document.getElementById('inputDateFull').value.trim() || 'Minggu, 03 Januari 2027';
+      state.settings.venue = document.getElementById('inputVenue').value.trim();
+      state.settings.gasUrl = document.getElementById('inputGasUrl').value.trim();
+      saveSettings();
+      applySettingsToUI();
+      applyEffectsPreview();
+      drawQrCard();
+      await syncQuotaFromServer();
+      showToast('Pengaturan disimpan');
+    });
+
+    document.getElementById('btnTestGas').addEventListener('click', async () => {
+      const url = document.getElementById('inputGasUrl').value.trim();
+      const status = document.getElementById('gasStatusLine');
+      if (!url) {
+        status.textContent = 'Masukkan URL /exec Google Apps Script terlebih dulu.';
+        status.className = 'status-line error';
+        return;
+      }
+      status.textContent = 'Menguji koneksi ke Google Drive...';
+      status.className = 'status-line';
+      try {
+        const res = await fetch(`${url}?action=ping`);
+        const data = await res.json();
+        if (data && data.ok) {
+          status.textContent = `Terhubung ke folder Google Drive: ${data.folderName}`;
+          status.className = 'status-line ok';
+        } else {
+          status.textContent = `Gagal: ${data.error || 'Periksa FOLDER_ID'}`;
+          status.className = 'status-line error';
+        }
+      } catch {
+        status.textContent = 'Tidak dapat menjangkau URL Web App. Pastikan akses diset Anyone.';
+        status.className = 'status-line error';
+      }
+    });
+
+    document.getElementById('btnResetQuotaHost').addEventListener('click', async () => {
+      await setUsedCount(0);
+      showToast('Kuota perangkat uji direset ke 10/10');
+    });
+
+    // Code.gs viewer, copy & download
+    document.getElementById('codeGsViewer').textContent = CODE_GS_TEMPLATE;
+    document.getElementById('btnCopyCodeGs').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = CODE_GS_TEMPLATE;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode Code.gs disalin');
+      } catch {
+        showToast('Gagal menyalin kode');
+      }
+      document.body.removeChild(ta);
+    });
+    document.getElementById('btnDownloadCodeGs').addEventListener('click', () => {
+      const blob = new Blob([CODE_GS_TEMPLATE], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Code.gs';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // QR Controls
+    document.getElementById('inputQrBaseUrl').value = buildGuestUrl();
+    document.getElementById('inputQrBaseUrl').addEventListener('input', drawQrCard);
+    document.getElementById('btnDownloadQrPng').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('qrCardCanvas').toDataURL('image/png');
+      a.download = 'kartu-meja-qr-anang-dinda.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+    document.getElementById('btnPrintQrCard').addEventListener('click', () => window.print());
+
+    /* ============================================================
+       12. Boot Sequence
+       ============================================================ */
+    applyMarbleBackground();
+    generateGrainTile();
+    applySettingsToUI();
+    syncControlsFromEffects();
+    applyEffectsPreview();
+    initDeviceIdentity().then(() => {
+      syncQuotaFromServer();
+      loadAndRenderGallery();
+    });
+    startCamera();
+    window.addEventListener('load', () => {
+      drawQrCard();
+    });
+  </script>
+</body>
+</html>
