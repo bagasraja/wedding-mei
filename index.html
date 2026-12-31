@@ -1603,6 +1603,21 @@
     /* ============================================================
        Flash Overlay, Lightbox Modal & Toast
        ============================================================ */
+    .qr-warning {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(169, 75, 83, 0.32);
+      background-color: rgba(169, 75, 83, 0.1);
+      color: var(--rose-alert);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      display: none;
+    }
+
+    .qr-warning.visible {
+      display: block;
+    }
+
     .flash-overlay {
       position: fixed;
       inset: 0;
@@ -2106,6 +2121,7 @@
         </div>
 
         <div class="gallery-actions">
+          <button id="btnSyncPending" type="button" class="btn-gold" style="display:none;">Kirim ulang ke Drive</button>
           <button id="btnRefreshGallery" type="button" class="btn-secondary">Muat ulang</button>
           <button id="btnExportContactSheet" type="button" class="btn-secondary">Kartu kontak</button>
           <button id="btnExportZip" type="button" class="btn-primary">Unduh ZIP</button>
@@ -2220,6 +2236,7 @@
           <div class="inline-actions">
             <button id="btnSaveGasUrl" type="button" class="btn-primary">Simpan URL backend</button>
             <button id="btnTestGas" type="button" class="btn-secondary">Tes koneksi</button>
+            <button id="btnCopyBakedConfig" type="button" class="btn-secondary">Salin config HTML</button>
             <button id="btnCopyGasCode" type="button" class="btn-secondary">Salin Code.gs</button>
             <button id="btnDownloadGasCode" type="button" class="btn-secondary">Unduh Code.gs</button>
           </div>
@@ -2247,9 +2264,13 @@
             <div class="field-group" style="width:100%;">
               <label for="setShareUrl" class="field-label">Alamat web hosting (HTTPS)</label>
               <input id="setShareUrl" type="url" class="text-input" placeholder="https://kamera.namadomain.id">
-              <span class="field-hint">Parameter <code>?mode=guest</code> ditambahkan otomatis agar tab Pengaturan tersembunyi dari tamu.</span>
+              <div id="qrGasWarning" class="qr-warning">URL backend Google Drive belum diisi. Isi dan simpan URL /exec di atas dulu agar foto dari HP tamu otomatis masuk ke Drive.</div>
+              <label for="guestLinkPreview" class="field-label" style="margin-top:6px;">Link tamu siap kirim (otomatis terhubung ke Drive)</label>
+              <input id="guestLinkPreview" type="text" class="text-input" readonly>
+              <span class="field-hint">Parameter <code>?mode=guest</code> dan ID backend ditambahkan otomatis agar tab Pengaturan tersembunyi dan foto tamu langsung masuk ke Google Drive.</span>
               <div class="inline-actions" style="margin-top:8px;">
                 <button id="btnDownloadQrCard" type="button" class="btn-gold">Unduh kartu meja (PNG)</button>
+                <button id="btnCopyGuestLink" type="button" class="btn-secondary">Salin link tamu</button>
                 <button id="btnDownloadQrOnly" type="button" class="btn-secondary">Unduh QR saja</button>
               </div>
             </div>
@@ -2516,6 +2537,51 @@ function doPost(e) {
       const LS_EFFECTS_KEY = 'ad_cam_effects';
       const LS_DEVELOP_MODE_KEY = 'ad_cam_develop_mode';
 
+      // Opsional: tempel URL Web App /exec di sini sebelum upload index.html agar link polos ?mode=guest tetap terhubung otomatis.
+      const HARDCODED_GAS_URL = '';
+
+      const FILM_STOCKS = [
+        { id: 'natural', label: 'Natural Ivory', filter: 'contrast(1.03) saturate(0.95) brightness(1.02)', tint: 'rgba(245, 238, 224, 0.14)', mode: 'soft-light', isMono: false },
+        { id: 'warm', label: 'Warm Gold', filter: 'contrast(1.06) saturate(1.12) sepia(0.22) brightness(1.03)', tint: 'rgba(226, 178, 96, 0.18)', mode: 'soft-light', isMono: false },
+        { id: 'classic', label: 'Classic Green', filter: 'contrast(1.08) saturate(0.96) hue-rotate(-6deg)', tint: 'rgba(64, 128, 108, 0.15)', mode: 'soft-light', isMono: false },
+        { id: 'mono', label: 'Mono 400', filter: 'grayscale(1) contrast(1.22) brightness(1.02)', tint: 'rgba(235, 232, 224, 0.08)', mode: 'soft-light', isMono: true },
+        { id: 'flash', label: 'Night Flash', filter: 'contrast(1.24) saturate(1.14) brightness(0.96)', tint: 'rgba(255, 240, 212, 0.12)', mode: 'overlay', isMono: false },
+        { id: 'portra', label: 'Portra Pastel', filter: 'contrast(0.96) saturate(1.06) brightness(1.06) sepia(0.1)', tint: 'rgba(244, 212, 204, 0.18)', mode: 'soft-light', isMono: false },
+        { id: 'cine', label: 'Cine Teal', filter: 'contrast(1.14) saturate(1.08) brightness(0.97) hue-rotate(-8deg)', tint: 'rgba(32, 118, 128, 0.22)', mode: 'soft-light', isMono: false },
+        { id: 'sepia', label: 'Expired Sepia', filter: 'sepia(0.55) contrast(1.05) brightness(0.96) saturate(0.9)', tint: 'rgba(182, 134, 82, 0.24)', mode: 'multiply', isMono: false },
+        { id: 'cross', label: 'Cross Process', filter: 'contrast(1.2) saturate(1.28) hue-rotate(10deg)', tint: 'rgba(116, 168, 118, 0.16)', mode: 'overlay', isMono: false },
+        { id: 'glow', label: 'Soft Glow', filter: 'contrast(0.92) brightness(1.08) saturate(1.02) sepia(0.08)', tint: 'rgba(255, 242, 228, 0.22)', mode: 'screen', isMono: false }
+      ];
+
+      const DEFAULT_EFFECTS = {
+        film: 'natural',
+        ratio: '3:4',
+        flash: false,
+        showStamp: true,
+        sound: true,
+        intensity: 100,
+        vignette: 'soft',
+        halation: 'off',
+        aberration: false,
+        softFocus: false,
+        tiltShift: false,
+        grain: 'fine',
+        leak: 'off',
+        frame: 'none',
+        stampStyle: 'cream',
+        dust: false
+      };
+
+      function safeParse(raw, fallback) {
+        if (!raw) return fallback;
+        try {
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
       const DEFAULT_SETTINGS = {
         eventTitle: 'Anang & Dinda',
         initA: 'A',
@@ -2528,56 +2594,66 @@ function doPost(e) {
         akadLine: 'Akad Nikah: Minggu, 03 Januari 2027 pukul 08.00 WIB',
         resepsiLine: 'Resepsi: Minggu, 03 Januari 2027 pukul 09.00 WIB',
         locationLine: 'Jl. Tebu No. 28 RT 03 RW 05, Pontianak Barat',
-        gasUrl: '',
+        gasUrl: HARDCODED_GAS_URL,
         shareUrl: '',
         defaultDevelopMode: false
       };
+      const urlParams = new URLSearchParams(window.location.search);
+      const isGuestMode = urlParams.get('mode') === 'guest';
+      const urlGasId = urlParams.get('g') || '';
+      const urlGasApi = urlParams.get('api') || '';
+      const urlDevMode = urlParams.get('dev');
 
-      const DEFAULT_EFFECTS = {
-        film: 'natural',
-        ratio: '3:4',
-        intensity: 100,
-        vignette: 'soft',
-        halation: 'off',
-        aberration: false,
-        softFocus: false,
-        tiltShift: false,
-        grain: 'fine',
-        leak: 'off',
-        frame: 'none',
-        stampStyle: 'cream',
-        dust: false,
-        showStamp: true,
-        flash: false,
-        sound: true
-      };
+      function extractGasDeployId(gasUrl) {
+        const clean = String(gasUrl || '').trim();
+        const m = /^https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec(?:\?.*)?$/.exec(clean);
+        return m ? m[1] : '';
+      }
 
-      const FILM_STOCKS = [
-        { id: 'natural', label: 'Natural Ivory', filter: 'contrast(1.03) saturate(0.95) brightness(1.02) sepia(0.06)', tint: 'rgba(248, 240, 224, 0.08)', mode: 'soft-light' },
-        { id: 'warmgold', label: 'Warm Gold', filter: 'contrast(1.06) saturate(1.16) brightness(1.03) sepia(0.24) hue-rotate(-6deg)', tint: 'rgba(232, 178, 86, 0.14)', mode: 'soft-light' },
-        { id: 'classicgreen', label: 'Classic Green', filter: 'contrast(1.08) saturate(1.06) brightness(0.99) hue-rotate(8deg)', tint: 'rgba(54, 118, 92, 0.14)', mode: 'color' },
-        { id: 'mono400', label: 'Mono 400', filter: 'grayscale(1) contrast(1.24) brightness(1.01)', tint: 'rgba(220, 220, 214, 0.05)', mode: 'soft-light', isMono: true },
-        { id: 'nightflash', label: 'Night Flash', filter: 'contrast(1.22) saturate(1.12) brightness(0.96) sepia(0.08)', tint: 'rgba(24, 34, 44, 0.16)', mode: 'multiply' },
-        { id: 'portrapastel', label: 'Portra Pastel', filter: 'contrast(0.94) saturate(0.9) brightness(1.08) sepia(0.12)', tint: 'rgba(242, 214, 210, 0.16)', mode: 'screen' },
-        { id: 'cineteal', label: 'Cine Teal', filter: 'contrast(1.12) saturate(1.14) hue-rotate(-14deg)', tint: 'rgba(30, 108, 118, 0.18)', mode: 'soft-light' },
-        { id: 'expiredsepia', label: 'Expired Sepia', filter: 'sepia(0.62) contrast(0.98) brightness(1.02) saturate(0.9)', tint: 'rgba(182, 134, 82, 0.18)', mode: 'multiply' },
-        { id: 'crossprocess', label: 'Cross Process', filter: 'contrast(1.18) saturate(1.28) hue-rotate(24deg)', tint: 'rgba(110, 178, 132, 0.15)', mode: 'color' },
-        { id: 'softglow', label: 'Soft Glow', filter: 'contrast(0.92) saturate(1.02) brightness(1.09) sepia(0.1)', tint: 'rgba(255, 242, 228, 0.18)', mode: 'screen' }
-      ];
+      function expandGasDeployId(id) {
+        const clean = String(id || '').trim();
+        if (!clean || !/^[A-Za-z0-9_-]{10,}$/.test(clean)) return '';
+        return 'https://script.google.com/macros/s/' + clean + '/exec';
+      }
 
-      function safeParse(str, fallback) {
+      function parseGasResponseText(rawText) {
         try {
-          const parsed = JSON.parse(str);
-          return parsed && typeof parsed === 'object' ? parsed : fallback;
+          return JSON.parse(rawText);
         } catch (e) {
-          return fallback;
+          return null;
         }
+      }
+
+      function copyTextSafe(text, okMsg, failMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okMsg || 'Berhasil disalin.');
+        } catch (e) {
+          showToast(failMsg || 'Gagal menyalin. Salin secara manual.');
+        }
+        document.body.removeChild(ta);
       }
 
       function loadSettings() {
         let saved = {};
         try { saved = safeParse(localStorage.getItem(LS_SETTINGS_KEY), {}); } catch (e) {}
-        return Object.assign({}, DEFAULT_SETTINGS, saved);
+        const merged = Object.assign({}, DEFAULT_SETTINGS, saved);
+        const paramGas = expandGasDeployId(urlGasId) || (urlGasApi.startsWith('http') ? urlGasApi.trim() : '');
+        if (paramGas) {
+          merged.gasUrl = paramGas;
+          try { localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(merged)); } catch (e) {}
+        } else if (!merged.gasUrl && HARDCODED_GAS_URL) {
+          merged.gasUrl = HARDCODED_GAS_URL.trim();
+        }
+        if (urlDevMode === '1') merged.defaultDevelopMode = true;
+        else if (urlDevMode === '0') merged.defaultDevelopMode = false;
+        return merged;
       }
 
       function loadEffects() {
@@ -2585,8 +2661,6 @@ function doPost(e) {
         try { saved = safeParse(localStorage.getItem(LS_EFFECTS_KEY), {}); } catch (e) {}
         return Object.assign({}, DEFAULT_EFFECTS, saved);
       }
-
-      const isGuestMode = new URLSearchParams(window.location.search).get('mode') === 'guest';
 
       const state = {
         settings: loadSettings(),
@@ -2765,12 +2839,18 @@ function doPost(e) {
             const tx = state.db.transaction(STORE_PHOTOS, 'readwrite');
             tx.objectStore(STORE_PHOTOS).put(record);
             tx.oncomplete = () => resolve(true);
-            tx.onerror = () => {
-              state.memoryPhotos.push(record);
+            const fallbackMem = () => {
+              const idx = state.memoryPhotos.findIndex((p) => p.id === record.id);
+              if (idx >= 0) state.memoryPhotos[idx] = record;
+              else state.memoryPhotos.push(record);
               resolve(true);
             };
+            tx.onerror = fallbackMem;
+            tx.onabort = fallbackMem;
           } catch (e) {
-            state.memoryPhotos.push(record);
+            const idx = state.memoryPhotos.findIndex((p) => p.id === record.id);
+            if (idx >= 0) state.memoryPhotos[idx] = record;
+            else state.memoryPhotos.push(record);
             resolve(true);
           }
         });
@@ -3014,11 +3094,13 @@ function doPost(e) {
 
       function updateFlashHint() {
         if (!state.effects.flash) {
-          setCameraSyncBar(
-            state.settings.gasUrl
-              ? 'Kamera siap. Foto otomatis disinkronkan ke Google Drive.'
-              : 'Kamera siap. Foto tersimpan anonim di HP ini.'
-          );
+          if (state.settings.gasUrl) {
+            setCameraSyncBar('Kamera siap. Foto otomatis disimpan ke Google Drive.', 'ok');
+          } else if (isGuestMode) {
+            setCameraSyncBar('Link tamu belum membawa URL Google Drive. Foto tersimpan di HP ini saja.', 'warn');
+          } else {
+            setCameraSyncBar('Kamera siap. Foto tersimpan anonim di HP ini.');
+          }
           return;
         }
         if (state.usingDemo) {
@@ -3721,6 +3803,11 @@ function doPost(e) {
       async function uploadPhotoToDrive(record) {
         const gasUrl = (state.settings.gasUrl || '').trim();
         if (!gasUrl || !gasUrl.startsWith('http')) return { skipped: true };
+        if (gasUrl.includes('/dev')) {
+          const msg = 'URL Apps Script memakai /dev. Gunakan URL Web App berakhiran /exec.';
+          setCameraSyncBar(msg, 'warn');
+          return { ok: false, error: msg };
+        }
         try {
           setCameraSyncBar('Mengirim foto ke Google Drive...');
           const payload = {
@@ -3735,14 +3822,21 @@ function doPost(e) {
           };
           const res = await fetch(gasUrl, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          const data = await res.json();
-          if (data && data.ok) {
+          const rawText = await res.text();
+          const data = parseGasResponseText(rawText);
+          if (!data) {
+            const msg = 'Tersimpan lokal. Akses Apps Script belum diset ke Anyone atau URL salah.';
+            setCameraSyncBar(msg, 'warn');
+            return { ok: false, error: msg };
+          }
+          if (data.ok) {
             record.synced = true;
             record.remoteUrl = data.url || '';
-            await dbPutPhoto(record);
+            try { await dbPutPhoto(record); } catch (saveErr) {}
             if (typeof data.used === 'number') {
               persistQuota(Math.max(state.usedCount, data.used));
               renderQuotaUI();
@@ -3750,52 +3844,90 @@ function doPost(e) {
             setCameraSyncBar('Foto tersimpan di Google Drive.', 'ok');
             return { ok: true };
           }
-          setCameraSyncBar((data && data.error) ? data.error : 'Tersimpan lokal, gagal sinkron ke Drive.', 'warn');
-          return { ok: false, error: data && data.error };
+          const errMsg = data.error || 'Tersimpan lokal, gagal sinkron ke Drive.';
+          setCameraSyncBar(errMsg, 'warn');
+          return { ok: false, error: errMsg };
         } catch (e) {
-          setCameraSyncBar('Tersimpan lokal di HP (Drive belum merespons).', 'warn');
-          return { ok: false };
+          const msg = 'Tersimpan lokal di HP (koneksi ke Drive terputus).';
+          setCameraSyncBar(msg, 'warn');
+          return { ok: false, error: msg };
+        }
+      }
+
+      async function syncPendingPhotos(silent) {
+        const gasUrl = (state.settings.gasUrl || '').trim();
+        if (!gasUrl || !gasUrl.startsWith('http')) {
+          if (!silent) showToast('URL Google Drive belum terhubung.');
+          return;
+        }
+        const locals = await dbGetAllPhotos();
+        const pending = locals.filter((p) => !p.synced && p.dataUrl && p.dataUrl.indexOf('data:image/jpeg;base64,') === 0);
+        if (pending.length === 0) {
+          if (!silent) showToast('Semua foto lokal sudah masuk ke Drive.');
+          return;
+        }
+        if (!silent) showToast('Mengirim ' + pending.length + ' foto ke Google Drive...');
+        let okCount = 0;
+        for (const rec of pending) {
+          const result = await uploadPhotoToDrive(rec);
+          if (result && result.ok) okCount++;
+        }
+        if (!silent || okCount > 0) {
+          showToast(okCount > 0 ? okCount + ' foto berhasil dikirim ke Drive.' : 'Gagal mengirim ulang. Cek koneksi dan izin Anyone.');
+        }
+        if (document.getElementById('viewGaleri').classList.contains('active')) {
+          loadAndRenderGallery(okCount > 0);
         }
       }
 
       async function handleCapturedDataUrl(dataUrl) {
+        const film = getFilmById(state.effects.film);
+        const record = {
+          id: 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+          dataUrl: dataUrl,
+          filmStock: film.id,
+          filmLabel: film.label,
+          recipe: buildRecipeSummary(),
+          aspectRatio: state.effects.ratio,
+          hasFrame: state.effects.frame !== 'none',
+          createdAt: Date.now(),
+          developed: !state.developMode,
+          synced: false,
+          source: 'local'
+        };
+
+        let savedLocally = false;
         try {
-          const film = getFilmById(state.effects.film);
-          const record = {
-            id: 'loc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-            dataUrl: dataUrl,
-            filmStock: film.id,
-            filmLabel: film.label,
-            recipe: buildRecipeSummary(),
-            aspectRatio: state.effects.ratio,
-            hasFrame: state.effects.frame !== 'none',
-            createdAt: Date.now(),
-            developed: !state.developMode,
-            synced: false,
-            source: 'local'
-          };
-
           await dbPutPhoto(record);
-          persistQuota(state.usedCount + 1);
-          renderQuotaUI();
+          savedLocally = true;
+        } catch (e) {}
 
-          // Update mini thumbnail
-          const thumb = document.getElementById('lastShotThumb');
-          const thumbImg = document.getElementById('lastShotImg');
-          if (thumb && thumbImg) {
-            if (!state.developMode) {
-              thumbImg.src = dataUrl;
-              thumb.classList.add('visible');
-            }
-          }
+        persistQuota(state.usedCount + 1);
+        renderQuotaUI();
 
-          showToast('Foto #' + state.usedCount + ' tersimpan anonim!');
-          if (state.settings.gasUrl) {
-            await uploadPhotoToDrive(record);
+        // Update mini thumbnail
+        const thumb = document.getElementById('lastShotThumb');
+        const thumbImg = document.getElementById('lastShotImg');
+        if (thumb && thumbImg && !state.developMode) {
+          thumbImg.src = dataUrl;
+          thumb.classList.add('visible');
+        }
+
+        if (state.settings.gasUrl) {
+          const up = await uploadPhotoToDrive(record);
+          if (up && up.ok) {
+            showToast('Foto #' + state.usedCount + ' tersimpan di Google Drive.');
+          } else if (savedLocally) {
+            showToast('Foto #' + state.usedCount + ' disimpan di HP. Gagal kirim ke Drive.', 3600);
           } else {
-            updateFlashHint();
+            showToast('Gagal menyimpan foto ke HP maupun Drive.', 3800);
           }
-        } catch (e) {
+        } else if (savedLocally) {
+          showToast(isGuestMode
+            ? 'Foto #' + state.usedCount + ' tersimpan di HP saja (link belum terhubung Drive).'
+            : 'Foto #' + state.usedCount + ' tersimpan anonim di HP!');
+          updateFlashHint();
+        } else {
           showToast('Gagal menyimpan foto di perangkat.');
         }
       }
@@ -3964,6 +4096,14 @@ function doPost(e) {
         const stats = document.getElementById('galleryStats');
         if (stats) {
           stats.textContent = filtered.length + ' foto ditampilkan (' + locals.length + ' lokal, ' + state.remotePhotos.length + ' Google Drive)';
+        }
+
+        const unsyncedCount = locals.filter((p) => !p.synced && p.dataUrl && p.dataUrl.indexOf('data:image/jpeg;base64,') === 0).length;
+        const syncBtn = document.getElementById('btnSyncPending');
+        if (syncBtn) {
+          const showSync = Boolean(state.settings.gasUrl) && unsyncedCount > 0;
+          syncBtn.style.display = showSync ? 'inline-flex' : 'none';
+          if (showSync) syncBtn.textContent = 'Kirim ulang (' + unsyncedCount + ')';
         }
 
         const grid = document.getElementById('galleryGrid');
@@ -4188,12 +4328,33 @@ function doPost(e) {
       function buildGuestUrl(base) {
         let cleaned = (base || '').trim();
         if (!cleaned) cleaned = 'https://example.com';
+        const gasUrl = (state.settings.gasUrl || '').trim();
+        const deployId = extractGasDeployId(gasUrl);
         try {
           const u = new URL(cleaned);
           u.searchParams.set('mode', 'guest');
+          if (deployId) {
+            u.searchParams.set('g', deployId);
+            u.searchParams.delete('api');
+          } else if (gasUrl && gasUrl.startsWith('http')) {
+            u.searchParams.set('api', gasUrl);
+            u.searchParams.delete('g');
+          } else {
+            u.searchParams.delete('g');
+            u.searchParams.delete('api');
+          }
+          if (state.settings.defaultDevelopMode) {
+            u.searchParams.set('dev', '1');
+          } else {
+            u.searchParams.delete('dev');
+          }
           return u.toString();
         } catch (e) {
-          return cleaned + (cleaned.includes('?') ? '&' : '?') + 'mode=guest';
+          let out = cleaned + (cleaned.includes('?') ? '&' : '?') + 'mode=guest';
+          if (deployId) out += '&g=' + encodeURIComponent(deployId);
+          else if (gasUrl && gasUrl.startsWith('http')) out += '&api=' + encodeURIComponent(gasUrl);
+          if (state.settings.defaultDevelopMode) out += '&dev=1';
+          return out;
         }
       }
 
@@ -4242,6 +4403,10 @@ function doPost(e) {
         if (qrCanvas) {
           drawQrToCanvas(qrCanvas, guestUrl, '#262A29', '#FFFFFF');
         }
+        const previewEl = document.getElementById('guestLinkPreview');
+        if (previewEl) previewEl.value = guestUrl;
+        const warnEl = document.getElementById('qrGasWarning');
+        if (warnEl) warnEl.classList.toggle('visible', !(state.settings.gasUrl || '').trim());
       }
 
       function downloadPrintableTableCard() {
@@ -4544,7 +4709,9 @@ function doPost(e) {
         // Gallery controls
         document.getElementById('filterGalleryFilm').addEventListener('change', () => loadAndRenderGallery(false));
         document.getElementById('filterGallerySource').addEventListener('change', () => loadAndRenderGallery(false));
+        document.getElementById('btnSyncPending').addEventListener('click', () => syncPendingPhotos(false));
         document.getElementById('btnRefreshGallery').addEventListener('click', () => loadAndRenderGallery(true));
+        window.addEventListener('online', () => syncPendingPhotos(true));
         document.getElementById('toggleDevelopMode').addEventListener('click', () => {
           state.developMode = !state.developMode;
           document.getElementById('toggleDevelopMode').setAttribute('aria-pressed', String(state.developMode));
@@ -4623,16 +4790,25 @@ function doPost(e) {
           document.getElementById('toggleDevelopMode').setAttribute('aria-pressed', String(state.developMode));
           saveSettings();
           renderEventIdentity();
+          refreshLiveQr();
           showToast('Detail undangan tersimpan.');
         });
 
         document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
-          state.settings.gasUrl = document.getElementById('setGasUrl').value.trim();
+          const url = document.getElementById('setGasUrl').value.trim();
+          state.settings.gasUrl = url;
           saveSettings();
-          document.getElementById('gasStatusText').textContent = state.settings.gasUrl
-            ? 'URL backend tersimpan. Silakan tekan Tes koneksi.'
-            : 'Koneksi Google Drive dinonaktifkan.';
-          showToast('URL backend tersimpan.');
+          refreshLiveQr();
+          updateFlashHint();
+          if (url && url.includes('/dev')) {
+            document.getElementById('gasStatusText').textContent = 'Perhatian: URL memakai /dev. Salin URL Web App yang berakhiran /exec.';
+            showToast('Gunakan URL yang berakhiran /exec.');
+          } else {
+            document.getElementById('gasStatusText').textContent = url
+              ? 'URL backend tersimpan dan disematkan otomatis ke QR & link tamu.'
+              : 'Koneksi Google Drive dinonaktifkan.';
+            showToast('URL backend tersimpan.');
+          }
         });
 
         document.getElementById('btnTestGas').addEventListener('click', async () => {
@@ -4641,37 +4817,43 @@ function doPost(e) {
             showToast('Masukkan URL Web App Google Apps Script dulu.');
             return;
           }
+          if (url.includes('/dev')) {
+            document.getElementById('gasStatusText').textContent = 'Error: Gunakan URL Web App berakhiran /exec, bukan /dev.';
+            showToast('URL masih memakai /dev.');
+            return;
+          }
           document.getElementById('gasStatusText').textContent = 'Menghubungi Google Apps Script...';
           try {
             const pingUrl = url + (url.includes('?') ? '&' : '?') + 'action=ping';
-            const res = await fetch(pingUrl, { method: 'GET', cache: 'no-store' });
-            const data = await res.json();
+            const res = await fetch(pingUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+            const rawText = await res.text();
+            const data = parseGasResponseText(rawText);
             if (data && data.ok) {
-              document.getElementById('gasStatusText').textContent = 'Terhubung ke folder: ' + data.folder + ' (batas ' + data.maxPerDevice + ' foto/HP).';
+              state.settings.gasUrl = url;
+              saveSettings();
+              refreshLiveQr();
+              updateFlashHint();
+              document.getElementById('gasStatusText').textContent = 'Terhubung ke folder: ' + data.folder + ' (batas ' + data.maxPerDevice + ' foto/HP). URL otomatis disimpan ke QR tamu.';
               showToast('Koneksi Google Drive berhasil!');
+            } else if (!data) {
+              document.getElementById('gasStatusText').textContent = 'Respons bukan JSON. Pastikan akses Web App diset ke Anyone.';
             } else {
-              document.getElementById('gasStatusText').textContent = 'Error dari script: ' + ((data && data.error) || 'Respons tidak dikenal');
+              document.getElementById('gasStatusText').textContent = 'Error dari script: ' + (data.error || 'Respons tidak dikenal');
             }
           } catch (e) {
             document.getElementById('gasStatusText').textContent = 'Tidak bisa terhubung. Pastikan akses Web App diset ke Anyone.';
           }
         });
 
+        document.getElementById('btnCopyBakedConfig').addEventListener('click', () => {
+          const url = document.getElementById('setGasUrl').value.trim() || state.settings.gasUrl || '';
+          const snippet = "const HARDCODED_GAS_URL = '" + url.replace(/'/g, "\\'") + "';";
+          copyTextSafe(snippet, 'Baris HARDCODED_GAS_URL disalin.', 'Gagal menyalin baris config.');
+        });
+
         document.getElementById('btnCopyGasCode').addEventListener('click', () => {
           const code = document.getElementById('gasCodeTemplate').textContent.trim();
-          const ta = document.createElement('textarea');
-          ta.value = code;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          try {
-            document.execCommand('copy');
-            showToast('Kode Code.gs disalin.');
-          } catch (e) {
-            showToast('Gagal menyalin. Blok teks lalu salin manual.');
-          }
-          document.body.removeChild(ta);
+          copyTextSafe(code, 'Kode Code.gs disalin.', 'Gagal menyalin. Blok teks lalu salin manual.');
         });
 
         document.getElementById('btnDownloadGasCode').addEventListener('click', () => {
@@ -4690,6 +4872,11 @@ function doPost(e) {
         });
 
         document.getElementById('btnDownloadQrCard').addEventListener('click', () => downloadPrintableTableCard());
+        document.getElementById('btnCopyGuestLink').addEventListener('click', () => {
+          refreshLiveQr();
+          const link = document.getElementById('guestLinkPreview').value;
+          copyTextSafe(link, 'Link tamu disalin (sudah terhubung Drive).', 'Gagal menyalin link tamu.');
+        });
         document.getElementById('btnDownloadQrOnly').addEventListener('click', () => {
           refreshLiveQr();
           const qrCanvas = document.getElementById('qrCanvas');
@@ -4761,7 +4948,9 @@ function doPost(e) {
         // Restore develop mode preference
         try {
           const savedDev = localStorage.getItem(LS_DEVELOP_MODE_KEY);
-          if (savedDev === 'true') state.developMode = true;
+          if (urlDevMode === '1') state.developMode = true;
+          else if (urlDevMode === '0') state.developMode = false;
+          else if (savedDev === 'true') state.developMode = true;
           else if (savedDev === 'false') state.developMode = false;
           else state.developMode = Boolean(state.settings.defaultDevelopMode);
         } catch (e) {
@@ -4773,6 +4962,7 @@ function doPost(e) {
         await initIdentityAndQuota();
         renderEventIdentity();
         populateSettingsForm();
+        refreshLiveQr();
         syncEffectsUI();
         renderQuotaUI();
         wireEvents();
