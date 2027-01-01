@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <title>Anang &amp; Dinda | Kamera Sekali Pakai Anonim</title>
+  <title>Anang &amp; Dinda | Kamera Pernikahan</title>
 
   <!-- Google Fonts: Cormorant Garamond (Wedding Serif) & Plus Jakarta Sans (Clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,10 +51,10 @@
       --radius-lg: 22px;
       --radius-full: 9999px;
 
-      /* Consistent 3-Step Body Scale */
-      --text-heading: 1.125rem; /* 18px */
-      --text-body: 0.9375rem;   /* 15px */
-      --text-sm: 0.8125rem;     /* 13px */
+      /* Consistent Body Scale */
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
 
       /* Motion */
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -96,6 +96,27 @@
       z-index: 0;
       pointer-events: none;
       display: block;
+    }
+
+    /* Fullscreen Flash Overlay */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      pointer-events: none;
+      background-color: #FFFFFF;
+      opacity: 0;
+      transition: opacity 90ms ease-out;
+    }
+
+    .flash-overlay.firing {
+      opacity: 0.88;
+      transition: none;
+    }
+
+    .flash-overlay.screen-flash {
+      opacity: 0.96;
+      transition: opacity 110ms ease-out;
     }
 
     /* Botanical Watercolor Floral Frame Overlay */
@@ -188,6 +209,10 @@
     }
 
     .brand-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
       display: inline-flex;
       align-items: center;
       gap: 10px;
@@ -616,37 +641,57 @@
       transition: aspect-ratio 220ms var(--ease-out);
     }
 
-    .viewfinder-frame[data-ratio="4:3"] { aspect-ratio: 4 / 3; }
-    .viewfinder-frame[data-ratio="1:1"] { aspect-ratio: 1 / 1; }
+    .viewfinder-frame[data-ratio="9:16"] { aspect-ratio: 9 / 16; max-width: 310px; }
     .viewfinder-frame[data-ratio="3:4"] { aspect-ratio: 3 / 4; }
+    .viewfinder-frame[data-ratio="1:1"] { aspect-ratio: 1 / 1; }
+    .viewfinder-frame[data-ratio="4:3"] { aspect-ratio: 4 / 3; }
+    .viewfinder-frame[data-ratio="16:9"] { aspect-ratio: 16 / 9; }
 
     #cameraVideo, #demoCanvas {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
       display: block;
-      transition: filter 180ms var(--ease-out);
+      object-fit: cover;
+      background-color: #161817;
     }
 
-    #cameraVideo.mirrored { transform: scaleX(-1); }
-    #demoCanvas { display: none; }
-    .viewfinder-frame.using-demo #cameraVideo { display: none; }
-    .viewfinder-frame.using-demo #demoCanvas { display: block; }
+    #cameraVideo.mirrored {
+      transform: scaleX(-1);
+    }
 
+    .viewfinder-frame.using-demo #cameraVideo {
+      display: none;
+    }
+
+    .viewfinder-frame:not(.using-demo) #demoCanvas {
+      display: none;
+    }
+
+    /* Live Optical Overlays */
     .vf-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      z-index: 3;
+    }
+
+    #liveTiltOverlay {
+      opacity: 0;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 25%, transparent 75%, #000 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 25%, transparent 75%, #000 100%);
+      transition: opacity 200ms var(--ease-out);
+    }
+    #liveTiltOverlay.active {
+      opacity: 1;
     }
 
     #liveGrainOverlay {
-      opacity: 0;
+      opacity: 0.12;
       mix-blend-mode: overlay;
       background-repeat: repeat;
       background-size: 160px 160px;
-      transition: opacity 180ms var(--ease-out);
     }
 
     #liveLeakOverlay {
@@ -656,243 +701,212 @@
     }
 
     #liveVignetteOverlay {
-      opacity: 0;
-      transition: opacity 180ms var(--ease-out);
-    }
-
-    #liveFrameOverlay {
-      opacity: 0;
-      transition: opacity 180ms var(--ease-out);
+      opacity: 1;
+      transition: opacity 220ms var(--ease-out);
     }
 
     #liveFrameOverlay.frame-polaroid {
-      opacity: 1;
-      border: 14px solid rgba(252, 250, 245, 0.96);
+      border: 14px solid #FCFBF8;
       border-bottom-width: 44px;
       box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
     }
 
     #liveFrameOverlay.frame-filmstrip {
-      opacity: 1;
-      border-top: 22px solid rgba(20, 21, 20, 0.94);
-      border-bottom: 22px solid rgba(20, 21, 20, 0.94);
-      border-left: 8px solid rgba(20, 21, 20, 0.94);
-      border-right: 8px solid rgba(20, 21, 20, 0.94);
+      border-top: 26px solid #141514;
+      border-bottom: 26px solid #141514;
+      border-left: 10px solid #141514;
+      border-right: 10px solid #141514;
       background-image:
-        repeating-linear-gradient(90deg, transparent 0, transparent 14px, rgba(255, 255, 255, 0.85) 14px, rgba(255, 255, 255, 0.85) 26px, transparent 26px, transparent 40px),
-        repeating-linear-gradient(90deg, transparent 0, transparent 14px, rgba(255, 255, 255, 0.85) 14px, rgba(255, 255, 255, 0.85) 26px, transparent 26px, transparent 40px);
-      background-size: 100% 9px, 100% 9px;
-      background-position: 0 -16px, 0 calc(100% + 16px);
+        repeating-linear-gradient(90deg, rgba(248, 246, 240, 0.9) 0 14px, transparent 14px 28px),
+        repeating-linear-gradient(90deg, rgba(248, 246, 240, 0.9) 0 14px, transparent 14px 28px);
+      background-size: calc(100% - 16px) 10px;
+      background-position: center top -18px, center bottom -18px;
       background-repeat: no-repeat;
     }
 
-    #liveTiltOverlay {
-      opacity: 0;
-      transition: opacity 180ms var(--ease-out);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 72%, #000 100%);
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 28%, transparent 72%, #000 100%);
-    }
-
-    #liveTiltOverlay.active { opacity: 1; }
-
+    /* Corner Brackets */
     .vf-corner {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      pointer-events: none;
-      opacity: 0.72;
-      border-color: rgba(255, 255, 255, 0.9);
+      width: 22px;
+      height: 22px;
+      border-color: rgba(255, 252, 244, 0.65);
       border-style: solid;
       border-width: 0;
       z-index: 4;
+      pointer-events: none;
     }
-    .vf-tl { top: 10px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
-    .vf-tr { top: 10px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
-    .vf-bl { bottom: 10px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-    .vf-br { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+    .vf-tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+    .vf-tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+    .vf-bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+    .vf-br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
 
+    /* Date Stamp Preview */
     .date-stamp-preview {
       position: absolute;
-      right: 24px;
-      bottom: 20px;
+      right: 16px;
+      bottom: 14px;
       z-index: 5;
+      pointer-events: none;
       font-family: var(--font-serif);
       font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
       color: #F4E9CC;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
-      pointer-events: none;
-      transition: opacity 180ms var(--ease-out), color 180ms var(--ease-out), bottom 180ms var(--ease-out);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      font-variant-numeric: tabular-nums;
+      transition: opacity 180ms var(--ease-out), bottom 200ms var(--ease-out);
     }
-
     .date-stamp-preview.hidden { opacity: 0; }
-    .date-stamp-preview.style-amber {
-      color: #FFAE42;
-      text-shadow: 0 0 8px rgba(255, 130, 0, 0.8), 0 1px 2px rgba(0, 0, 0, 0.9);
-    }
-    .date-stamp-preview.style-red {
-      color: #FF5945;
-      text-shadow: 0 0 8px rgba(255, 50, 30, 0.75), 0 1px 2px rgba(0, 0, 0, 0.9);
-    }
+    .date-stamp-preview.style-amber { color: #FFAE42; text-shadow: 0 0 10px rgba(255, 130, 0, 0.85); }
+    .date-stamp-preview.style-red { color: #FF5945; text-shadow: 0 0 10px rgba(255, 45, 30, 0.8); }
+    .viewfinder-frame.has-polaroid-preview .date-stamp-preview { bottom: 52px; right: 22px; }
+    .viewfinder-frame.has-filmstrip-preview .date-stamp-preview { bottom: 34px; right: 20px; }
 
-    .viewfinder-frame.has-polaroid-preview .date-stamp-preview { bottom: 54px; right: 26px; }
-    .viewfinder-frame.has-filmstrip-preview .date-stamp-preview { bottom: 32px; right: 26px; }
-
-    @media (max-width: 480px) {
-      .date-stamp-preview { right: 22px; bottom: 18px; font-size: 0.92rem; }
-    }
-
-    /* Overlays inside Viewfinder */
+    /* Viewfinder Overlays (Fallback, Token Gate, Closed, Quota) */
     .vf-overlay {
       position: absolute;
       inset: 0;
-      z-index: 10;
+      z-index: 12;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
+      padding: 24px 20px;
       gap: 10px;
-      background-color: rgba(20, 23, 22, 0.90);
-      color: #F4F5F4;
+      background-color: rgba(20, 23, 22, 0.88);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      color: #F7F6F2;
     }
 
-    .vf-overlay.visible { display: flex; }
+    .vf-overlay.visible {
+      display: flex;
+    }
 
     .vf-overlay h3 {
       margin: 0;
       font-family: var(--font-serif);
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 600;
-      color: #FFFFFF;
+      line-height: 1.15;
     }
 
     .vf-overlay p {
       margin: 0;
-      font-size: var(--text-body);
-      color: rgba(244, 245, 244, 0.88);
-      max-width: 34ch;
+      max-width: 300px;
+      font-size: var(--text-sm);
+      line-height: 1.45;
+      color: rgba(247, 246, 242, 0.82);
     }
 
     .vf-overlay-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
       margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .vf-code-form {
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
+      align-items: stretch;
       gap: 8px;
       width: 100%;
-      max-width: 280px;
-      margin-top: 4px;
+      max-width: 240px;
     }
 
     .vf-code-input {
-      appearance: none;
       width: 100%;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       background-color: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
       font-family: var(--font-sans);
-      font-size: var(--text-body);
+      font-size: var(--text-sm);
       text-align: center;
-      letter-spacing: 0.08em;
+      outline: none;
     }
-
-    .vf-code-input::placeholder {
-      color: rgba(255, 255, 255, 0.55);
-      letter-spacing: normal;
-    }
+    .vf-code-input::placeholder { color: rgba(255, 255, 255, 0.56); }
+    .vf-code-input:focus { border-color: var(--gold-light); }
 
     .camera-sync-bar {
       width: 100%;
       text-align: center;
       font-size: var(--text-sm);
+      font-weight: 500;
       color: var(--ink-muted);
+      padding: 2px 6px;
       min-height: 20px;
     }
+    .camera-sync-bar.ok { color: var(--sage-deep); }
+    .camera-sync-bar.warn { color: #9C5A1E; }
 
-    .camera-sync-bar.ok { color: var(--sage-deep); font-weight: 500; }
-    .camera-sync-bar.warn { color: var(--gold-dark); font-weight: 500; }
-    .camera-sync-bar.err { color: var(--rose-alert); font-weight: 600; }
-
-    /* Wrapped Film Stock Selector */
+    /* Film Filter Strip */
     .filter-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
       width: 100%;
-      max-width: min(100%, 440px);
-      min-width: 0;
-      padding: 8px;
-      background-color: var(--surface-pearl);
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-md);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      max-width: 440px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 2px 0;
     }
 
     .filter-option {
       appearance: none;
-      border: 1px solid rgba(38, 42, 41, 0.12);
-      background-color: rgba(255, 255, 255, 0.68);
-      color: var(--ink-muted);
+      border: 1px solid var(--border-hairline);
+      background-color: rgba(255, 255, 255, 0.78);
+      color: var(--ink-primary);
+      border-radius: var(--radius-full);
+      padding: 6px 11px;
       font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 500;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
       cursor: pointer;
       white-space: nowrap;
-      flex: 0 1 auto;
-      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
     }
-
     .filter-option:hover {
-      color: var(--ink-primary);
-      border-color: rgba(38, 42, 41, 0.28);
+      border-color: var(--border-strong);
+      background-color: #FFFFFF;
     }
-
     .filter-option[aria-pressed="true"] {
-      background-color: var(--ink-primary);
+      background: var(--gold-grad);
       color: #FFFFFF;
-      border-color: var(--ink-primary);
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(142, 101, 38, 0.24);
     }
 
     /* Controls Deck */
     .controls-deck {
       width: 100%;
       max-width: 440px;
-      padding: 14px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      min-width: 0;
     }
 
     .ratio-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ratio-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .row-label {
@@ -901,21 +915,50 @@
       color: var(--ink-primary);
     }
 
-    .ratio-actions-group {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
+    .fx-mini-actions {
+      display: inline-flex;
       gap: 6px;
+    }
+
+    .fx-mini-btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background-color: rgba(255, 255, 255, 0.86);
+      color: var(--ink-muted);
+      border-radius: var(--radius-full);
+      padding: 4px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+    .fx-mini-btn:hover {
+      background-color: #FFFFFF;
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    #ratioToggle {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    #ratioToggle .seg-btn {
+      text-align: center;
+      padding: 6px 4px;
     }
 
     .seg-group {
       display: inline-flex;
       align-items: center;
-      background-color: rgba(38, 42, 41, 0.06);
       padding: 3px;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-full);
+      background-color: rgba(38, 42, 41, 0.06);
+      border: 1px solid var(--border-hairline);
       gap: 2px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .seg-btn {
@@ -924,52 +967,31 @@
       background: transparent;
       color: var(--ink-muted);
       font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 500;
-      padding: 5px 10px;
-      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
     }
-
     .seg-btn:hover { color: var(--ink-primary); }
-
     .seg-btn[aria-pressed="true"] {
       background-color: #FFFFFF;
       color: var(--ink-primary);
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(31, 38, 37, 0.12);
     }
 
-    .fx-mini-actions { display: inline-flex; align-items: center; gap: 4px; }
-
-    .fx-mini-btn {
-      appearance: none;
-      border: 1px solid var(--border-hairline);
-      background-color: rgba(255, 255, 255, 0.85);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
-    }
-
-    .fx-mini-btn:hover { background-color: #FFFFFF; border-color: var(--gold-foil); }
-
+    /* Shutter Row */
     .shutter-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 10px;
-      padding: 4px 0;
+      gap: 12px;
     }
 
-    .shutter-side-left { display: flex; justify-content: flex-start; align-items: center; }
-    .shutter-side-right { display: flex; justify-content: flex-end; align-items: center; }
+    .shutter-side-left { justify-self: start; }
+    .shutter-side-right { justify-self: end; }
 
     .utility-btn {
       appearance: none;
@@ -977,48 +999,46 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       min-width: 68px;
-      min-height: 54px;
-      padding: 6px 10px;
+      min-height: 58px;
+      padding: 8px 10px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-hairline);
-      background-color: rgba(255, 255, 255, 0.72);
-      color: var(--ink-muted);
+      background-color: rgba(255, 255, 255, 0.85);
+      color: var(--ink-primary);
       font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 500;
+      font-size: 0.75rem;
+      font-weight: 600;
       cursor: pointer;
       transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
     }
-
-    .utility-btn:hover:not(:disabled) { color: var(--ink-primary); background-color: #FFFFFF; }
-
+    .utility-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    .utility-btn:hover { background-color: #FFFFFF; border-color: var(--border-strong); }
     .utility-btn[aria-pressed="true"] {
-      background-color: rgba(184, 139, 68, 0.14);
-      border-color: var(--gold-foil);
-      color: var(--gold-dark);
-      font-weight: 600;
+      background: var(--gold-grad);
+      color: #FFFFFF;
+      border-color: transparent;
     }
 
-    .utility-btn svg { width: 20px; height: 20px; }
-
     .shutter-btn {
-      position: relative;
-      width: 78px;
-      height: 78px;
+      appearance: none;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
-      border: 3px solid var(--ink-primary);
-      background-color: rgba(255, 255, 255, 0.94);
       padding: 5px;
+      border: 3px solid var(--gold-foil);
+      background-color: rgba(255, 255, 255, 0.92);
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(31, 38, 37, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 20px rgba(38, 42, 41, 0.18);
-      transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out), opacity 180ms var(--ease-out);
+      transition: transform 120ms var(--ease-out), opacity 160ms var(--ease-out);
     }
-
     .shutter-btn-inner {
       width: 100%;
       height: 100%;
@@ -1027,86 +1047,93 @@
       display: block;
       transition: transform 120ms var(--ease-out);
     }
-
-    .shutter-btn:hover:not(:disabled) { box-shadow: 0 10px 24px rgba(142, 101, 38, 0.28); }
     .shutter-btn:active:not(:disabled) { transform: scale(0.94); }
     .shutter-btn:active:not(:disabled) .shutter-btn-inner { transform: scale(0.92); }
-    .shutter-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .shutter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    /* Secondary Tools */
     .secondary-tools {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       padding-top: 10px;
       border-top: 1px solid var(--border-hairline);
     }
 
-    .tool-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .tool-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     .tool-toggle {
       appearance: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
       border: 1px solid var(--border-hairline);
-      background-color: rgba(255, 255, 255, 0.72);
+      background-color: rgba(255, 255, 255, 0.78);
       color: var(--ink-muted);
+      border-radius: var(--radius-full);
+      padding: 6px 12px;
       font-family: var(--font-sans);
-      font-size: var(--text-sm);
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
-    }
-
-    .tool-toggle:hover:not(:disabled) { color: var(--ink-primary); background-color: #FFFFFF; }
-
-    .tool-toggle[aria-pressed="true"] {
-      background-color: rgba(42, 87, 94, 0.12);
-      border-color: var(--sage-deep);
-      color: var(--sage-deep);
+      font-size: 0.78rem;
       font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
     }
-
-    .tool-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tool-toggle:hover { color: var(--ink-primary); border-color: var(--border-strong); }
+    .tool-toggle[aria-pressed="true"] {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+      border-color: var(--ink-primary);
+    }
 
     .last-shot-thumb {
-      display: none;
-      width: 42px;
-      height: 42px;
-      padding: 2px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #FFFFFF;
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      padding: 0;
+      border: 2px solid var(--gold-foil);
+      background-color: rgba(38, 42, 41, 0.08);
       overflow: hidden;
       cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
       flex-shrink: 0;
+      transition: opacity 200ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    .last-shot-thumb.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .last-shot-thumb:active { transform: scale(0.95); }
+    .last-shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .last-shot-thumb.visible { display: inline-flex; }
-    .last-shot-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
-
-    /* Effect Lab Tabs */
+    /* Effects Lab Panel */
     .fx-lab {
       width: 100%;
       max-width: 440px;
-      padding: 14px;
+      padding: 12px 16px 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      min-width: 0;
     }
 
     .fx-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background-color: rgba(38, 42, 41, 0.06);
+      gap: 4px;
       padding: 3px;
-      border-radius: var(--radius-sm);
-      gap: 3px;
+      border-radius: var(--radius-full);
+      background-color: rgba(38, 42, 41, 0.06);
+      border: 1px solid var(--border-hairline);
     }
 
     .fx-tab {
@@ -1116,94 +1143,123 @@
       color: var(--ink-muted);
       font-family: var(--font-sans);
       font-size: var(--text-sm);
-      font-weight: 500;
-      padding: 8px 10px;
-      border-radius: 7px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: var(--radius-full);
       cursor: pointer;
       transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
     }
-
     .fx-tab[aria-selected="true"] {
       background-color: #FFFFFF;
       color: var(--ink-primary);
-      font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(31, 38, 37, 0.1);
     }
 
-    .fx-panel { display: none; flex-direction: column; gap: 12px; }
-    .fx-panel.active { display: flex; }
-    .fx-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-    .fx-slider-wrap { display: flex; align-items: center; gap: 10px; width: 100%; }
-    .fx-slider { flex: 1; accent-color: var(--gold-foil); cursor: pointer; }
-    .fx-slider-val { font-size: var(--text-sm); font-weight: 600; color: var(--ink-primary); min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
-    .fx-toggles-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    /* ============================================================
-       Galeri Roll View
-       ============================================================ */
-    .section-head {
-      display: flex;
+    .fx-panel {
+      display: none;
       flex-direction: column;
-      gap: 4px;
-      padding: 6px 0 12px;
+      gap: 12px;
+    }
+    .fx-panel.active {
+      display: flex;
     }
 
-    .section-head h2 {
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: clamp(1.7rem, 4vw, 2.2rem);
-      font-weight: 600;
-      color: var(--ink-primary);
-      line-height: 1.1;
-    }
-
-    .section-head p { margin: 0; font-size: var(--text-body); color: var(--ink-muted); }
-
-    .gallery-toolbar {
+    .fx-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .fx-slider-val {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--gold-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fx-slider-wrap {
+      width: 100%;
+    }
+
+    .fx-slider {
+      width: 100%;
+      accent-color: var(--gold-foil);
+      cursor: pointer;
+    }
+
+    .fx-toggles-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* ============================================================
+       Tab 2: Galeri Roll
+       ============================================================ */
+    .section-head {
+      padding: 10px 4px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 4vw, 2.2rem);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .section-head p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .info-notice {
+      display: none;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background-color: rgba(42, 87, 94, 0.1);
+      border: 1px solid rgba(42, 87, 94, 0.24);
+      color: var(--sage-deep);
+      font-size: var(--text-sm);
+      font-weight: 500;
+    }
+    .info-notice.visible { display: block; }
+
+    .gallery-toolbar {
       padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     .gallery-filters, .gallery-actions {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
     }
 
-    .select-input, .text-input {
-      appearance: none;
+    .select-input {
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-hairline);
+      background-color: rgba(255, 255, 255, 0.92);
+      color: var(--ink-primary);
       font-family: var(--font-sans);
       font-size: var(--text-sm);
-      color: var(--ink-primary);
-      background-color: #FFFFFF;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      min-height: 38px;
-      max-width: 100%;
-      transition: border-color 160ms var(--ease-out);
+      font-weight: 500;
+      cursor: pointer;
     }
-
-    .select-input:focus, .text-input:focus { outline: none; border-color: var(--gold-foil); }
-    .text-input { width: 100%; font-size: var(--text-body); }
-
-    .info-notice {
-      padding: 11px 14px;
-      margin-bottom: 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-hairline);
-      background-color: rgba(255, 255, 255, 0.72);
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-      display: none;
-    }
-    .info-notice.visible { display: block; }
 
     .develop-banner {
       display: none;
@@ -1213,82 +1269,103 @@
       gap: 10px;
       padding: 12px 16px;
       margin-bottom: 14px;
+      border-radius: var(--radius-md);
       background-color: rgba(184, 139, 68, 0.14);
       border: 1px solid rgba(184, 139, 68, 0.35);
-      border-radius: var(--radius-md);
-      font-size: var(--text-body);
       color: var(--ink-primary);
+      font-size: var(--text-sm);
+      font-weight: 600;
     }
-
     .develop-banner.visible { display: flex; }
 
     .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      width: 100%;
     }
-
-    @media (max-width: 768px) {
-      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
     }
 
     .photo-tile {
       appearance: none;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--surface-pearl-strong);
+      border-radius: var(--radius-md);
+      padding: 6px;
       display: flex;
       flex-direction: column;
-      text-align: left;
-      padding: 8px 8px 12px;
-      background-color: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--border-hairline);
-      border-radius: 14px;
-      box-shadow: 0 6px 18px rgba(31, 38, 37, 0.06);
+      gap: 6px;
       cursor: pointer;
-      transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+      text-align: left;
+      box-shadow: 0 6px 18px rgba(31, 38, 37, 0.06);
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
       min-width: 0;
     }
-
-    .photo-tile:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(31, 38, 37, 0.11); }
+    .photo-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-foil);
+    }
 
     .photo-tile-media {
       width: 100%;
-      aspect-ratio: 4 / 5;
-      border-radius: 8px;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
       overflow: hidden;
-      background-color: #1D201F;
-      position: relative;
+      background-color: #1D2120;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    .photo-tile-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .thumb-loading {
-      color: rgba(244, 245, 244, 0.72);
-      font-size: var(--text-sm);
-      padding: 12px;
-      text-align: center;
-    }
-
-    .developing-envelope {
+    .photo-tile-media img {
       width: 100%;
       height: 100%;
-      background: linear-gradient(145deg, #2D2A24 0%, #463A28 55%, #1E1C18 100%);
-      color: #EAD8AE;
+      object-fit: cover;
+      display: block;
+    }
+
+    .developing-envelope, .thumb-loading {
+      width: 100%;
+      height: 100%;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 12px;
-      gap: 6px;
-      font-family: var(--font-serif);
-      font-size: 1.05rem;
+      gap: 4px;
+      color: #F4EFE3;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: linear-gradient(145deg, #2B241E 0%, #191614 100%);
     }
 
-    .photo-tile-meta { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .photo-tile-film { font-size: var(--text-sm); font-weight: 600; color: var(--ink-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .photo-tile-time { font-size: var(--text-sm); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .photo-tile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px 3px;
+      min-width: 0;
+    }
+    .photo-tile-film {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .photo-tile-time {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .empty-state {
       display: none;
@@ -1297,105 +1374,211 @@
       justify-content: center;
       text-align: center;
       padding: 40px 20px;
-      gap: 10px;
+      gap: 6px;
     }
-
     .empty-state.visible { display: flex; }
-    .empty-state h3 { margin: 0; font-family: var(--font-serif); font-size: 1.5rem; color: var(--ink-primary); }
-    .empty-state p { margin: 0; font-size: var(--text-body); color: var(--ink-muted); max-width: 40ch; }
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .empty-state p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      max-width: 340px;
+    }
 
     /* ============================================================
-       Pengaturan, Keamanan & QR View (Admin Only)
+       Tab 3: Pengaturan & Panel Panitia
        ============================================================ */
-    .settings-stack { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+    .settings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
     .admin-session-bar {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background-color: rgba(42, 87, 94, 0.1);
+      border: 1px solid rgba(42, 87, 94, 0.24);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 10px;
-      padding: 12px 16px;
-      background-color: rgba(42, 87, 94, 0.10);
-      border: 1px solid rgba(42, 87, 94, 0.25);
-      border-radius: var(--radius-md);
       font-size: var(--text-sm);
-      color: var(--ink-primary);
+      font-weight: 500;
+      color: var(--sage-deep);
     }
 
-    .settings-section { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-
+    .settings-section {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
     .settings-section h3 {
       margin: 0;
-      font-size: var(--text-heading);
-      font-weight: 700;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 600;
       color: var(--ink-primary);
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-hairline);
     }
-
-    .settings-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .settings-four-col { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-
-    @media (max-width: 640px) {
-      .settings-two-col { grid-template-columns: 1fr; }
-      .settings-four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    .field-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .field-label { font-size: var(--text-sm); font-weight: 600; color: var(--ink-primary); }
-    .field-hint { font-size: var(--text-sm); color: var(--ink-muted); }
-    .field-hint.ok { color: var(--sage-deep); font-weight: 500; }
-    .field-hint.warn { color: var(--gold-dark); font-weight: 500; }
-    .field-hint.err { color: var(--rose-alert); font-weight: 600; }
-
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-
-    .switch-row:last-child { border-bottom: none; }
 
     .security-summary-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
-      padding-bottom: 6px;
-    }
-
-    @media (max-width: 640px) {
-      .security-summary-grid { grid-template-columns: 1fr; }
     }
 
     .stat-line {
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       background-color: var(--surface-soft);
-      border-top: 2px solid var(--gold-foil);
+      border: 1px solid var(--border-hairline);
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .stat-val {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
 
-    .stat-label { font-size: var(--text-sm); color: var(--ink-muted); }
-    .stat-val { font-size: var(--text-body); font-weight: 700; color: var(--ink-primary); font-variant-numeric: tabular-nums; }
+    .switch-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .settings-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .settings-four-col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .settings-two-col, .settings-four-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .field-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+    .field-hint.ok { color: var(--sage-deep); font-weight: 600; }
+    .field-hint.warn { color: #9C5A1E; font-weight: 600; }
+    .field-hint.err { color: var(--rose-alert); font-weight: 600; }
+
+    .text-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: rgba(255, 255, 255, 0.94);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      outline: none;
+      transition: border-color 160ms var(--ease-out);
+    }
+    .text-input:focus {
+      border-color: var(--gold-foil);
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qr-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .qr-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .qr-frame {
+      background-color: #FFFFFF;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 220px;
+      max-width: 100%;
+    }
+    #qrCanvas {
+      width: 196px;
+      height: 196px;
+      display: block;
+    }
+
+    .qr-warning {
+      display: none;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(184, 139, 68, 0.14);
+      border: 1px solid rgba(184, 139, 68, 0.35);
+      color: #7D5417;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .qr-warning.visible { display: block; }
 
     .code-viewer {
-      width: 100%;
-      max-height: 300px;
-      overflow: auto;
       margin: 0;
-      padding: 14px;
-      border-radius: var(--radius-md);
-      background-color: #171A19;
-      color: #E7ECE9;
+      padding: 12px;
+      max-height: 240px;
+      overflow: auto;
+      border-radius: var(--radius-sm);
+      background-color: #1E2221;
+      color: #E7ECEA;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 0.75rem;
+      line-height: 1.45;
       white-space: pre;
     }
 
@@ -1405,266 +1588,206 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: var(--text-body);
+      font-size: var(--text-sm);
       color: var(--ink-muted);
     }
 
-    .steps-list strong { color: var(--ink-primary); }
-
-    .qr-layout {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 20px;
-      align-items: center;
-    }
-
-    @media (max-width: 640px) {
-      .qr-layout { grid-template-columns: 1fr; justify-items: center; }
-    }
-
-    .qr-frame {
-      background-color: #FFFFFF;
-      padding: 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-hairline);
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    #qrCanvas { width: 210px; height: 210px; display: block; }
-    .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .qr-warning {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(169, 75, 83, 0.32);
-      background-color: rgba(169, 75, 83, 0.1);
-      color: var(--rose-alert);
-      font-size: var(--text-sm);
-      font-weight: 500;
-      display: none;
-    }
-
-    .qr-warning.visible { display: block; }
-
     /* ============================================================
-       Flash Overlay, Modals (Admin Login & Lightbox) & Toast
+       Modals (Admin Login & Lightbox) + Toast
        ============================================================ */
-    .flash-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: #FFFFFF;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 95;
-      transition: opacity 220ms ease-out;
-    }
-
-    .flash-overlay.firing { opacity: 0.96; transition: opacity 40ms ease-out; }
-    .flash-overlay.screen-flash { opacity: 1; transition: opacity 25ms linear; }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 80;
+      z-index: 90;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background-color: rgba(16, 18, 17, 0.86);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background-color: rgba(18, 22, 21, 0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
-
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
 
     .modal-card {
       width: 100%;
       max-width: 680px;
-      max-height: calc(100dvh - 32px);
+      max-height: 92dvh;
       overflow-y: auto;
-      background-color: var(--surface-pearl-strong);
-      border-radius: var(--radius-lg);
       padding: 18px;
+      border-radius: var(--radius-lg);
+      background-color: #FBFBFB;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      color: var(--ink-primary);
+      gap: 12px;
+    }
+    .modal-card.compact {
+      max-width: 440px;
     }
 
-    .modal-card.compact { max-width: 440px; }
-
-    .modal-head {
+    .modal-head, .lb-top, .lb-meta, .lb-actions {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-
     .modal-head h3 {
       margin: 0;
       font-family: var(--font-serif);
       font-size: 1.55rem;
       font-weight: 600;
-      color: var(--ink-primary);
     }
 
-    .lb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
     .lb-stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 100%;
       background-color: #161817;
       border-radius: var(--radius-md);
       padding: 10px;
-      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 200ms var(--ease-out), padding 200ms var(--ease-out);
     }
-
     .lb-stage.polaroid-mode {
-      background-color: #FFFFFF;
-      padding: 18px 18px 46px;
-      border: 1px solid var(--border-hairline);
+      background-color: #FCFBF8;
+      padding: 16px 16px 46px;
+      border: 1px solid rgba(38, 42, 41, 0.14);
+    }
+    #lbImage {
+      max-width: 100%;
+      max-height: 62dvh;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
     }
 
-    .lb-stage img { max-width: 100%; max-height: 60dvh; width: auto; height: auto; border-radius: 6px; display: block; }
-    .lb-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: var(--text-sm); color: var(--ink-muted); }
-    .lb-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .lb-meta {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
 
     .toast-bar {
       position: fixed;
       left: 50%;
       bottom: calc(20px + env(safe-area-inset-bottom, 0px));
       transform: translate(-50%, 16px);
-      z-index: 98;
-      max-width: min(92vw, 420px);
-      padding: 10px 16px;
+      z-index: 110;
+      padding: 10px 18px;
       border-radius: var(--radius-full);
-      background-color: #1E2221;
+      background-color: rgba(28, 32, 31, 0.94);
       color: #FFFFFF;
       font-size: var(--text-sm);
       font-weight: 500;
+      max-width: min(92vw, 440px);
       text-align: center;
       opacity: 0;
       pointer-events: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
       transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     }
-
-    .toast-bar.show { opacity: 1; transform: translate(-50%, 0); }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-      }
+    .toast-bar.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
   </style>
 </head>
 <body>
-  <!-- Procedural Carrara Marble Background Canvas -->
+  <!-- Procedural Carrara Marble Canvas -->
   <canvas id="marbleCanvas" aria-hidden="true"></canvas>
 
-  <!-- Botanical Watercolor Floral Corner SVG Frame -->
+  <!-- Fullscreen Camera Flash Visual -->
+  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+
+  <!-- Watercolor Botanical Floral Accents -->
   <div class="floral-layer" aria-hidden="true">
-    <svg class="floral-cluster floral-left" viewBox="0 0 280 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Top-left cluster -->
+    <svg class="floral-cluster floral-left" viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <radialGradient id="blushA" cx="45%" cy="40%" r="60%">
-          <stop offset="0%" stop-color="#F1CFCB"/>
-          <stop offset="55%" stop-color="#D99B97"/>
-          <stop offset="100%" stop-color="#B97374" stop-opacity="0.72"/>
+        <radialGradient id="blushFlower" cx="45%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#FCECE8"/>
+          <stop offset="55%" stop-color="#E7B3AE" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#C88284" stop-opacity="0.18"/>
         </radialGradient>
-        <radialGradient id="blueA" cx="40%" cy="40%" r="60%">
-          <stop offset="0%" stop-color="#C8DCE9"/>
-          <stop offset="55%" stop-color="#76A4C2"/>
-          <stop offset="100%" stop-color="#4A7391" stop-opacity="0.8"/>
+        <radialGradient id="blueFlower" cx="45%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#EDF5FA"/>
+          <stop offset="55%" stop-color="#8CB6CF" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#4A7A99" stop-opacity="0.18"/>
         </radialGradient>
-        <linearGradient id="leafTeal" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#537F7E"/>
-          <stop offset="100%" stop-color="#274E54"/>
+        <linearGradient id="sageLeaf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#5D8F89" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#2D5C62" stop-opacity="0.62"/>
         </linearGradient>
       </defs>
-      <path d="M24 148 C78 130, 128 158, 160 198 C108 198, 62 184, 24 148Z" fill="url(#leafTeal)" opacity="0.86"/>
-      <path d="M8 210 C56 184, 110 212, 134 268 C82 256, 36 242, 8 210Z" fill="#325F65" opacity="0.8"/>
-      <path d="M54 58 C102 48, 140 80, 154 128 C108 112, 72 92, 54 58Z" fill="#5D8783" opacity="0.72"/>
-      <g transform="translate(64, 96)">
-        <circle cx="-18" cy="-8" r="34" fill="url(#blushA)" opacity="0.9"/>
-        <circle cx="14" cy="-16" r="32" fill="#E3B1AD" opacity="0.88"/>
-        <circle cx="22" cy="14" r="30" fill="#CE8E8B" opacity="0.85"/>
-        <circle cx="-14" cy="18" r="28" fill="url(#blushA)" opacity="0.88"/>
-        <circle cx="2" cy="2" r="26" fill="#F2D2CD" opacity="0.9"/>
-        <circle cx="2" cy="0" r="14" fill="#B86F70" opacity="0.65"/>
-        <circle cx="5" cy="-3" r="8" fill="#F9E7E2" opacity="0.85"/>
-      </g>
-      <g transform="translate(46, 198)">
-        <circle cx="-16" cy="-6" r="28" fill="url(#blueA)" opacity="0.92"/>
-        <circle cx="16" cy="-8" r="26" fill="#89B4CE" opacity="0.88"/>
-        <circle cx="12" cy="18" r="24" fill="#5F8DAD" opacity="0.85"/>
-        <circle cx="-12" cy="16" r="22" fill="url(#blueA)" opacity="0.88"/>
-        <circle cx="0" cy="4" r="15" fill="#DCE9F1" opacity="0.88"/>
-        <circle cx="0" cy="3" r="7" fill="#3D6582" opacity="0.65"/>
-      </g>
+      <path d="M18 148C78 130 132 104 176 74" stroke="#B88B44" stroke-width="1.5" stroke-opacity="0.5"/>
+      <ellipse cx="145" cy="108" rx="48" ry="18" transform="rotate(-24 145 108)" fill="url(#sageLeaf)"/>
+      <ellipse cx="96" cy="186" rx="52" ry="19" transform="rotate(16 96 186)" fill="url(#sageLeaf)" opacity="0.85"/>
+      <ellipse cx="86" cy="64" rx="44" ry="15" transform="rotate(-46 86 64)" fill="url(#sageLeaf)" opacity="0.72"/>
+      <circle cx="72" cy="128" r="56" fill="url(#blushFlower)"/>
+      <circle cx="64" cy="122" r="30" fill="#FDF2EE" fill-opacity="0.58"/>
+      <circle cx="52" cy="212" r="42" fill="url(#blueFlower)"/>
+      <circle cx="48" cy="208" r="20" fill="#F2F8FC" fill-opacity="0.56"/>
+      <circle cx="72" cy="128" r="5" fill="#CFA95D" fill-opacity="0.7"/>
+      <circle cx="64" cy="134" r="3" fill="#CFA95D" fill-opacity="0.65"/>
+      <circle cx="52" cy="212" r="4" fill="#CFA95D" fill-opacity="0.65"/>
     </svg>
 
-    <svg class="floral-cluster floral-right-top" viewBox="0 0 260 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Top-right cluster -->
+    <svg class="floral-cluster floral-right-top" viewBox="0 0 260 300" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <radialGradient id="ivoryA" cx="45%" cy="40%" r="60%">
-          <stop offset="0%" stop-color="#FCF9EE"/>
-          <stop offset="60%" stop-color="#E7DBC0"/>
-          <stop offset="100%" stop-color="#C8B994" stop-opacity="0.78"/>
+        <radialGradient id="ivoryFlower" cx="45%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#FFFCF3"/>
+          <stop offset="60%" stop-color="#E5D5B5" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#BFA87E" stop-opacity="0.16"/>
         </radialGradient>
       </defs>
-      <path d="M236 116 C178 102, 134 128, 108 168 C160 166, 206 150, 236 116Z" fill="#3B686A" opacity="0.78"/>
-      <path d="M242 182 C194 162, 152 192, 136 240 C180 228, 218 212, 242 182Z" fill="#587F7A" opacity="0.72"/>
-      <g transform="translate(178, 86)">
-        <ellipse cx="0" cy="0" rx="22" ry="26" transform="rotate(-18)" fill="#C97E7E" opacity="0.85"/>
-        <path d="M-16 14 C-4 4, 8 4, 18 16 C4 26, -8 24, -16 14Z" fill="#6D7E52" opacity="0.85"/>
-      </g>
-      <g transform="translate(200, 178)">
-        <circle cx="-18" cy="-10" r="34" fill="url(#ivoryA)" opacity="0.92"/>
-        <circle cx="14" cy="-12" r="32" fill="#F5EEDA" opacity="0.9"/>
-        <circle cx="16" cy="18" r="28" fill="#DED0B2" opacity="0.86"/>
-        <circle cx="-14" cy="16" r="28" fill="url(#ivoryA)" opacity="0.9"/>
-        <circle cx="2" cy="4" r="20" fill="#FFFDF6" opacity="0.9"/>
-        <circle cx="0" cy="4" r="9" fill="#C9B27C" opacity="0.65"/>
-      </g>
+      <path d="M240 160C184 140 138 112 96 76" stroke="#B88B44" stroke-width="1.5" stroke-opacity="0.48"/>
+      <ellipse cx="138" cy="108" rx="46" ry="17" transform="rotate(28 138 108)" fill="url(#sageLeaf)"/>
+      <ellipse cx="176" cy="200" rx="48" ry="18" transform="rotate(-18 176 200)" fill="url(#sageLeaf)" opacity="0.82"/>
+      <circle cx="192" cy="144" r="54" fill="url(#ivoryFlower)"/>
+      <circle cx="196" cy="140" r="28" fill="#FFFDF8" fill-opacity="0.6"/>
+      <circle cx="148" cy="68" r="28" fill="url(#blushFlower)" opacity="0.88"/>
+      <circle cx="192" cy="144" r="5" fill="#C49A4C" fill-opacity="0.62"/>
     </svg>
 
-    <svg class="floral-cluster floral-right-bottom" viewBox="0 0 240 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M214 148 C156 122, 108 138, 76 178 C128 190, 180 182, 214 148Z" fill="#2A575E" opacity="0.76"/>
-      <path d="M206 188 C164 152, 128 112, 134 64 C178 96, 206 138, 206 188Z" fill="#517C78" opacity="0.68"/>
-      <g transform="translate(178, 172)">
-        <circle cx="-14" cy="-6" r="28" fill="#E6BCB7" opacity="0.88"/>
-        <circle cx="16" cy="-4" r="26" fill="#CF8F8C" opacity="0.85"/>
-        <circle cx="4" cy="14" r="24" fill="#F3D8D4" opacity="0.88"/>
-        <circle cx="2" cy="2" r="14" fill="#BA7273" opacity="0.62"/>
-      </g>
+    <!-- Bottom-right cluster -->
+    <svg class="floral-cluster floral-right-bottom" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="122" cy="158" rx="46" ry="16" transform="rotate(-32 122 158)" fill="url(#sageLeaf)" opacity="0.78"/>
+      <ellipse cx="158" cy="106" rx="42" ry="15" transform="rotate(-62 158 106)" fill="url(#sageLeaf)" opacity="0.68"/>
+      <circle cx="172" cy="164" r="50" fill="url(#blushFlower)"/>
+      <circle cx="176" cy="160" r="24" fill="#FFF4F0" fill-opacity="0.54"/>
+      <circle cx="116" cy="198" r="34" fill="url(#blueFlower)" opacity="0.82"/>
     </svg>
   </div>
 
-  <!-- Full-Screen Camera Flash Overlay -->
-  <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
-
-  <!-- Sticky Single-Line Top Bar (Guest-first by default) -->
+  <!-- Top Navigation Header Bar -->
   <header id="topBar" class="top-bar">
     <div class="top-bar-inner">
-      <div class="brand-link" id="brandHome" role="button" tabindex="0" aria-label="Kembali ke Kamera">
-        <svg class="brand-monogram" viewBox="0 0 36 52" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="32" height="48" rx="16" stroke="#262A29" stroke-width="2" fill="rgba(255,255,255,0.55)"/>
-          <text x="14" y="25" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="20" font-weight="600" fill="#B3863C">A</text>
-          <text x="23" y="40" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="20" font-weight="600" fill="#8F682A">D</text>
+      <button id="brandHome" type="button" class="brand-link" aria-label="Kembali ke Kamera">
+        <svg class="brand-monogram" viewBox="0 0 24 34" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="31" rx="10.5" stroke="#262A29" stroke-width="1.3"/>
+          <text x="8" y="16" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="11" font-weight="700" fill="#B3863C">A</text>
+          <text x="15.5" y="25" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="11" font-weight="700" fill="#8F682A">D</text>
         </svg>
         <span id="brandName" class="brand-name">Anang &amp; Dinda</span>
-      </div>
+      </button>
 
       <nav class="nav-tabs" role="tablist" aria-label="Navigasi utama">
-        <button id="tabKamera" class="nav-tab" role="tab" aria-selected="true" aria-controls="viewKamera" type="button">Kamera</button>
-        <button id="tabGaleri" class="nav-tab" role="tab" aria-selected="false" aria-controls="viewGaleri" type="button">Galeri</button>
-        <button id="tabPengaturan" class="nav-tab admin-only" role="tab" aria-selected="false" aria-controls="viewPengaturan" type="button">
-          <span class="label-full">Pengaturan &amp; QR</span>
-          <span class="label-short">Panel</span>
+        <button id="tabKamera" type="button" class="nav-tab" role="tab" aria-selected="true" aria-controls="viewKamera">
+          <span class="label-full">Kamera</span>
+          <span class="label-short">Kamera</span>
+        </button>
+        <button id="tabGaleri" type="button" class="nav-tab" role="tab" aria-selected="false" aria-controls="viewGaleri">
+          <span class="label-full">Galeri Roll</span>
+          <span class="label-short">Galeri</span>
+        </button>
+        <button id="tabPengaturan" type="button" class="nav-tab admin-only" role="tab" aria-selected="false" aria-controls="viewPengaturan">
+          <span class="label-full">Panel Panitia</span>
+          <span class="label-short">Panitia</span>
         </button>
       </nav>
     </div>
@@ -1672,27 +1795,27 @@
 
   <main class="app-container">
     <!-- ============================================================
-         TAB 1: KAMERA SEKALI PAKAI
+         TAB 1: KAMERA
          ============================================================ -->
     <section id="viewKamera" class="view-panel active" role="tabpanel" aria-labelledby="tabKamera">
       <div class="wedding-emblem">
         <div class="emblem-row">
           <div class="emblem-date-col">
-            <span id="emblemDateLeftTop">03</span>
-            <span id="emblemDateLeftBot">01</span>
+            <span id="emblemDateL1">03</span>
+            <span id="emblemDateL2">01</span>
           </div>
           <div class="emblem-capsule" aria-hidden="true">
             <span id="emblemInitA" class="emblem-init-a">A</span>
             <span id="emblemInitD" class="emblem-init-d">D</span>
           </div>
           <div class="emblem-date-col">
-            <span id="emblemDateRightTop">20</span>
-            <span id="emblemDateRightBot">27</span>
+            <span id="emblemDateR1">20</span>
+            <span id="emblemDateR2">27</span>
           </div>
         </div>
         <h1 id="emblemTitle" class="emblem-title">Anang &amp; Dinda</h1>
         <div class="quota-line">
-          <span id="quotaText" class="tabular-nums">Sisa 10 dari 10 foto anonim</span>
+          <span id="quotaText" class="tabular-nums">Sisa 10 dari 10 jepretan</span>
           <span id="quotaDots" class="quota-dots" aria-hidden="true"></span>
         </div>
       </div>
@@ -1723,11 +1846,10 @@
             <!-- Camera Fallback Overlay -->
             <div id="cameraFallbackOverlay" class="vf-overlay">
               <h3>Kamera tidak aktif</h3>
-              <p id="fallbackMsg">Izinkan akses kamera di browser HP, gunakan mode demo resepsi, atau unggah foto langsung dari galeri.</p>
+              <p id="fallbackMsg">Izinkan akses kamera di browser HP atau gunakan mode demo resepsi untuk mencoba semua efek film.</p>
               <div class="vf-overlay-actions">
                 <button id="btnRetryCamera" type="button" class="btn-gold">Coba kamera</button>
                 <button id="btnUseDemo" type="button" class="btn-secondary">Mode demo</button>
-                <button id="btnFallbackUpload" type="button" class="btn-secondary">Unggah foto</button>
               </div>
             </div>
 
@@ -1753,7 +1875,7 @@
             <!-- Quota Full Lock Overlay -->
             <div id="quotaLockOverlay" class="vf-overlay">
               <h3>Roll foto sudah penuh</h3>
-              <p>Terima kasih sudah ikut mengabadikan momen! Kuota 10 foto anonim di perangkat ini sudah terpakai semua.</p>
+              <p>Terima kasih sudah ikut mengabadikan momen! Seluruh 10 jepretan di perangkat ini sudah terpakai. Hapus salah satu foto di Galeri bila ingin memotret ulang.</p>
               <div class="vf-overlay-actions">
                 <button id="btnQuotaGoGallery" type="button" class="btn-gold">Lihat galeri</button>
               </div>
@@ -1769,17 +1891,19 @@
         <!-- Main Tactile Controls Deck -->
         <div class="controls-deck pearl-surface">
           <div class="ratio-row">
-            <span class="row-label">Rasio bingkai</span>
-            <div class="ratio-actions-group">
-              <div id="ratioToggle" class="seg-group" role="group" aria-label="Pilih rasio bingkai">
-                <button type="button" class="seg-btn" data-ratio="4:3" aria-pressed="false">4:3</button>
-                <button type="button" class="seg-btn" data-ratio="1:1" aria-pressed="false">1:1</button>
-                <button type="button" class="seg-btn" data-ratio="3:4" aria-pressed="true">3:4</button>
-              </div>
+            <div class="ratio-row-head">
+              <span class="row-label">Rasio bingkai</span>
               <div class="fx-mini-actions">
                 <button id="btnRandomFx" type="button" class="fx-mini-btn">Acak</button>
                 <button id="btnResetFx" type="button" class="fx-mini-btn">Reset</button>
               </div>
+            </div>
+            <div id="ratioToggle" class="seg-group" role="group" aria-label="Pilih rasio bingkai">
+              <button type="button" class="seg-btn" data-ratio="9:16" aria-pressed="false">9:16</button>
+              <button type="button" class="seg-btn" data-ratio="3:4" aria-pressed="true">3:4</button>
+              <button type="button" class="seg-btn" data-ratio="1:1" aria-pressed="false">1:1</button>
+              <button type="button" class="seg-btn" data-ratio="4:3" aria-pressed="false">4:3</button>
+              <button type="button" class="seg-btn" data-ratio="16:9" aria-pressed="false">16:9</button>
             </div>
           </div>
 
@@ -1812,12 +1936,10 @@
 
           <div class="secondary-tools">
             <div class="tool-chips">
-              <button id="btnUploadPhoto" type="button" class="tool-toggle">Unggah foto</button>
-              <input id="fileUploadInput" type="file" accept="image/*" class="sr-only">
               <button id="btnToggleStamp" type="button" class="tool-toggle" aria-pressed="true">Cap tanggal</button>
               <button id="btnToggleSound" type="button" class="tool-toggle" aria-pressed="true">Suara</button>
             </div>
-            <button id="lastShotThumb" type="button" class="last-shot-thumb" aria-label="Lihat foto terakhir di galeri">
+            <button id="lastShotThumb" type="button" class="last-shot-thumb" aria-label="Lihat atau hapus foto terakhir">
               <img id="lastShotImg" alt="Foto terakhir">
             </button>
           </div>
@@ -1924,7 +2046,7 @@
     <section id="viewGaleri" class="view-panel" role="tabpanel" aria-labelledby="tabGaleri">
       <div class="section-head">
         <h2>Galeri roll foto</h2>
-        <p id="galleryStats" class="tabular-nums">Memuat koleksi foto anonim...</p>
+        <p id="galleryStats" class="tabular-nums">Memuat koleksi foto kenangan...</p>
       </div>
 
       <div id="privacyNotice" class="info-notice">
@@ -1961,7 +2083,7 @@
 
       <div id="galleryEmpty" class="empty-state pearl-surface">
         <h3>Belum ada foto di roll ini</h3>
-        <p>Kembali ke tab Kamera untuk menjepret momen pernikahan secara anonim dengan 10 efek film analog.</p>
+        <p>Kembali ke tab Kamera untuk mengabadikan momen pernikahan dengan 10 efek film analog.</p>
       </div>
     </section>
 
@@ -1990,7 +2112,7 @@
             </div>
             <div class="stat-line">
               <span class="stat-label">Total foto tercatat</span>
-              <span id="statTotalPhotos" class="stat-val">0 / 1000</span>
+              <span id="statTotalPhotos" class="stat-val">0 / 999999</span>
             </div>
             <div class="stat-line">
               <span class="stat-label">Status upload</span>
@@ -2026,8 +2148,8 @@
 
             <div class="field-group">
               <label for="secMaxTotal" class="field-label">Batas total foto di Drive</label>
-              <input id="secMaxTotal" type="number" min="10" max="5000" value="1000" class="text-input">
-              <span class="field-hint">Mencegah penyimpanan Google Drive penuh jika ada penyalahgunaan.</span>
+              <input id="secMaxTotal" type="number" min="10" max="999999" value="999999" class="text-input">
+              <span class="field-hint">Maksimal 999999 foto. Kapasitas aktual tetap mengikuti ruang penyimpanan Google Drive akun kamu.</span>
             </div>
           </div>
 
@@ -2250,13 +2372,15 @@
 
   <!-- Secure Google Apps Script Template (Code.gs v2) -->
   <script type="text/plain" id="gasCodeTemplate">/**
- * Backend Kamera Sekali Pakai Anonim (v2 Secure) - Anang & Dinda
+ * Backend Kamera Pernikahan (v2 Secure) - Anang & Dinda
  *
  * Fitur keamanan server-side:
  * - Autentikasi panitia (ADMIN_KEY) dengan SHA-256 constant-time & token sesi HMAC (4 jam).
  * - Brute-force cooldown jika password salah berulang kali.
  * - Kode akses acara (EVENT_TOKEN) untuk QR meja; bisa diganti kapan saja tanpa edit HTML.
  * - Signed deviceToken (HMAC) untuk mencegah pemalsuan ID perangkat sederhana.
+ * - Tamu bisa menghapus foto milik perangkatnya sendiri (action=deleteOwn) menggunakan
+ *   ownerHash (SHA-256) tanpa membuka ID perangkat & otomatis mengembalikan kuota jepretan.
  * - Galeri privat secara default (file Drive TIDAK dibagikan publik); panitia melihat
  *   thumbnail langsung lewat endpoint terautentikasi (action=adminThumb).
  * - Kill-switch UPLOAD_OPEN & batas total foto MAX_TOTAL_PHOTOS untuk cegah Drive penuh.
@@ -2271,7 +2395,7 @@
  *   EVENT_TOKEN      : Kode akses acara di QR (jika kosong, upload terbuka bagi pemegang link).
  *   UPLOAD_OPEN      : 'true' atau 'false' (default: 'true').
  *   PUBLIC_GALLERY   : 'true' atau 'false' (default: 'false' / privat).
- *   MAX_TOTAL_PHOTOS : Angka batas total foto (default: '1000').
+ *   MAX_TOTAL_PHOTOS : Angka batas total foto (default: '999999').
  *   SERVER_SECRET    : Dibuat otomatis jika belum ada.
  *
  * Deploy:
@@ -2280,7 +2404,7 @@
  */
 
 const MAX_PHOTOS_PER_DEVICE = 10;
-const DEFAULT_MAX_TOTAL = 1000;
+const DEFAULT_MAX_TOTAL = 999999;
 const MAX_UPLOAD_BYTES = 2600000; // ~2.5 MB
 const ADMIN_SESSION_MS = 4 * 60 * 60 * 1000; // 4 jam
 const DEVICE_TOKEN_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
@@ -2305,7 +2429,7 @@ function getConfig_() {
   const props = getProps_();
   const uploadOpenRaw = props.getProperty('UPLOAD_OPEN');
   const publicGalleryRaw = props.getProperty('PUBLIC_GALLERY');
-  const maxTotal = Math.max(10, Math.min(5000, Number(props.getProperty('MAX_TOTAL_PHOTOS') || DEFAULT_MAX_TOTAL) || DEFAULT_MAX_TOTAL));
+  const maxTotal = Math.max(10, Math.min(999999, Number(props.getProperty('MAX_TOTAL_PHOTOS') || DEFAULT_MAX_TOTAL) || DEFAULT_MAX_TOTAL));
   return {
     folderId: String(props.getProperty('FOLDER_ID') || '').trim(),
     adminKey: String(props.getProperty('ADMIN_KEY') || '').trim(),
@@ -2454,11 +2578,11 @@ function doGet(e) {
     const action = params.action || 'ping';
     const cfg = getConfig_();
 
-    // Minimal public ping (tidak membocorkan nama folder maupun jumlah foto)
     if (action === 'ping') {
       return jsonOut_({
         ok: true,
         version: 2,
+        supportsDeleteOwn: true,
         uploadOpen: cfg.uploadOpen,
         hasEventToken: Boolean(cfg.eventToken),
         publicGallery: cfg.publicGallery,
@@ -2508,7 +2632,6 @@ function doPost(e) {
   const action = String(payload.action || '').trim();
 
   try {
-    // 1. Registrasi perangkat anonim & terbitkan signed deviceToken
     if (action === 'register') {
       if (cfg.eventToken && !safeEqual_(payload.eventToken || '', cfg.eventToken)) {
         return jsonOut_({ ok: false, code: 'EVENT_TOKEN_REQUIRED', error: 'Kode akses acara tidak cocok.' });
@@ -2542,7 +2665,6 @@ function doPost(e) {
       });
     }
 
-    // 2. Upload foto anonim (validasi ketat)
     if (action === 'upload') {
       if (!cfg.uploadOpen) {
         return jsonOut_({ ok: false, code: 'UPLOAD_CLOSED', error: 'Sesi upload foto sudah ditutup oleh panitia.' });
@@ -2561,7 +2683,6 @@ function doPost(e) {
         return jsonOut_({ ok: false, code: 'DEVICE_TOKEN_INVALID', error: 'Sesi perangkat perlu diperbarui.' });
       }
 
-      // Rate limit per perangkat & global burst
       const cache = CacheService.getScriptCache();
       const cooldownKey = 'cd_' + sha256Hex_(deviceId).slice(0, 16);
       if (cache.get(cooldownKey)) {
@@ -2585,7 +2706,6 @@ function doPost(e) {
       if (!bytes || bytes.length < 32 || bytes.length > MAX_UPLOAD_BYTES) {
         return jsonOut_({ ok: false, error: 'File gambar tidak valid.' });
       }
-      // Validasi magic bytes JPEG (0xFF 0xD8 0xFF)
       if ((bytes[0] & 0xff) !== 0xFF || (bytes[1] & 0xff) !== 0xD8 || (bytes[2] & 0xff) !== 0xFF) {
         return jsonOut_({ ok: false, error: 'Header file bukan JPEG asli.' });
       }
@@ -2632,6 +2752,7 @@ function doPost(e) {
         const entry = {
           id: sanitizeText_(payload.id || ('drv_' + file.getId()), 48),
           fileId: file.getId(),
+          ownerHash: sha256Hex_(deviceId).slice(0, 20),
           filmStock: filmStock,
           filmLabel: filmLabel,
           recipe: recipe,
@@ -2654,7 +2775,62 @@ function doPost(e) {
       }
     }
 
-    // 3. Login panitia (POST agar password tidak pernah tampil di URL)
+    if (action === 'deleteOwn') {
+      if (!cfg.uploadOpen) {
+        return jsonOut_({ ok: false, code: 'UPLOAD_CLOSED', error: 'Sesi foto sudah ditutup oleh panitia.' });
+      }
+      if (cfg.eventToken && !safeEqual_(payload.eventToken || '', cfg.eventToken)) {
+        return jsonOut_({ ok: false, code: 'EVENT_TOKEN_REQUIRED', error: 'Kode akses acara tidak valid.' });
+      }
+      const deviceId = String(payload.deviceId || '').trim();
+      if (!/^dev_[a-zA-Z0-9_-]{8,48}$/.test(deviceId)) {
+        return jsonOut_({ ok: false, error: 'ID perangkat tidak valid.' });
+      }
+      const devPayload = verifyToken_(payload.deviceToken);
+      if (!devPayload || devPayload.role !== 'device' || !safeEqual_(devPayload.d, deviceId) || !safeEqual_(devPayload.ev, eventTokenTag_(cfg.eventToken))) {
+        return jsonOut_({ ok: false, code: 'DEVICE_TOKEN_INVALID', error: 'Sesi perangkat perlu diperbarui.' });
+      }
+      const targetId = String(payload.id || '').trim();
+      const targetFileId = String(payload.fileId || '').trim();
+      if (!targetId && !targetFileId) {
+        return jsonOut_({ ok: false, error: 'ID foto kosong.' });
+      }
+      const callerHash = sha256Hex_(deviceId).slice(0, 20);
+      const lock = LockService.getScriptLock();
+      try {
+        lock.waitLock(15000);
+        const folder = getTargetFolder_(cfg);
+        const manifest = loadManifest_(folder);
+        let removed = null;
+        manifest.data.photos = manifest.data.photos.filter(function (p) {
+          const match = (targetFileId && p.fileId === targetFileId) || (targetId && p.id === targetId);
+          if (match && p.ownerHash && safeEqual_(p.ownerHash, callerHash)) {
+            removed = p;
+            return false;
+          }
+          return true;
+        });
+        if (!removed) {
+          return jsonOut_({ ok: false, code: 'NOT_FOUND', error: 'Foto tidak ditemukan atau bukan milik perangkat ini.' });
+        }
+        const prevUsed = Number(manifest.data.counts[deviceId] || 0);
+        const nextUsed = Math.max(0, prevUsed - 1);
+        manifest.data.counts[deviceId] = nextUsed;
+        saveManifest_(manifest.file, manifest.data);
+        if (removed.fileId) {
+          try { DriveApp.getFileById(removed.fileId).setTrashed(true); } catch (ignore) {}
+        }
+        return jsonOut_({
+          ok: true,
+          used: nextUsed,
+          remaining: Math.max(0, MAX_PHOTOS_PER_DEVICE - nextUsed),
+          maxPerDevice: MAX_PHOTOS_PER_DEVICE
+        });
+      } finally {
+        try { lock.releaseLock(); } catch (ignore) {}
+      }
+    }
+
     if (action === 'adminLogin') {
       if (!cfg.adminKey) {
         return jsonOut_({ ok: false, error: 'Script Property ADMIN_KEY belum diatur di Google Apps Script.' });
@@ -2706,7 +2882,6 @@ function doPost(e) {
       });
     }
 
-    // Semua aksi di bawah WAJIB memiliki adminToken valid
     if (!verifyAdmin_(payload.adminToken, cfg)) {
       return jsonOut_({ ok: false, code: 'ADMIN_UNAUTHORIZED', error: 'Sesi panitia tidak valid atau sudah habis. Silakan login ulang.' });
     }
@@ -2742,7 +2917,7 @@ function doPost(e) {
         props.setProperty('EVENT_TOKEN', sanitizeText_(payload.eventToken, 40));
       }
       if (payload.maxTotalPhotos != null) {
-        const clamped = Math.max(10, Math.min(5000, Math.round(Number(payload.maxTotalPhotos) || DEFAULT_MAX_TOTAL)));
+        const clamped = Math.max(10, Math.min(999999, Math.round(Number(payload.maxTotalPhotos) || DEFAULT_MAX_TOTAL)));
         props.setProperty('MAX_TOTAL_PHOTOS', String(clamped));
       }
       const nextCfg = getConfig_();
@@ -3009,6 +3184,7 @@ function doPost(e) {
         remotePhotos: [],
         allGalleryItems: [],
         thumbCache: new Map(),
+        deletedIds: new Set(),
         currentLightboxIndex: -1,
         lbPolaroid: false,
         deleteConfirmArmed: false,
@@ -3022,7 +3198,6 @@ function doPost(e) {
         grainPatternUrl: '',
         isCapturing: false,
         torchSupported: false,
-        // Security / server state
         isAdmin: false,
         adminToken: '',
         adminLocalOnly: false,
@@ -3032,6 +3207,7 @@ function doPost(e) {
           hasEventToken: false,
           publicGallery: false,
           adminConfigured: false,
+          supportsDeleteOwn: false,
           accessVerified: true
         },
         adminDriveStatus: null
@@ -3344,13 +3520,13 @@ function doPost(e) {
         state.serverStatus.hasEventToken = Boolean(statusObj.eventToken);
 
         document.getElementById('statFolderName').textContent = statusObj.folderName || 'Terhubung';
-        document.getElementById('statTotalPhotos').textContent = (statusObj.totalPhotos || 0) + ' / ' + (statusObj.maxTotalPhotos || 1000);
+        document.getElementById('statTotalPhotos').textContent = (statusObj.totalPhotos || 0) + ' / ' + (statusObj.maxTotalPhotos || 999999);
         document.getElementById('statUploadStatus').textContent = statusObj.uploadOpen ? 'Terbuka' : 'Ditutup';
 
         document.getElementById('secUploadOpen').checked = Boolean(statusObj.uploadOpen);
         document.getElementById('secPublicGallery').checked = Boolean(statusObj.publicGallery);
         document.getElementById('secEventToken').value = statusObj.eventToken || '';
-        document.getElementById('secMaxTotal').value = String(statusObj.maxTotalPhotos || 1000);
+        document.getElementById('secMaxTotal').value = String(statusObj.maxTotalPhotos || 999999);
 
         const driveLink = document.getElementById('linkOpenDriveFolder');
         if (driveLink && statusObj.folderUrl) {
@@ -3358,7 +3534,6 @@ function doPost(e) {
           driveLink.style.display = 'inline-flex';
         }
 
-        // Sync QR code with latest eventToken from server
         if (typeof statusObj.eventToken === 'string') {
           state.settings.eventToken = statusObj.eventToken;
           saveSettings();
@@ -3398,9 +3573,7 @@ function doPost(e) {
         gasInput.value = state.settings.gasUrl || '';
         document.getElementById('loginAdminKey').value = '';
 
-        // Sembunyikan kolom URL jika sudah ditanam permanen via HARDCODED_GAS_URL
         gasWrap.style.display = HARDCODED_GAS_URL ? 'none' : 'flex';
-        // Setup lokal hanya muncul bila belum ada URL Drive sama sekali & bukan ?mode=guest
         localBtn.style.display = (!state.settings.gasUrl && !explicitGuestParam) ? 'inline-flex' : 'none';
         modal.classList.add('open');
         setTimeout(() => {
@@ -3419,10 +3592,8 @@ function doPost(e) {
         document.getElementById('quotaLockOverlay').classList.toggle('visible', !needToken && !closed && locked);
 
         const shutter = document.getElementById('btnShutter');
-        const uploadBtn = document.getElementById('btnUploadPhoto');
         const disableShoot = locked || state.isCapturing || (!state.isAdmin && (closed || needToken));
         if (shutter) shutter.disabled = disableShoot;
-        if (uploadBtn) uploadBtn.disabled = locked || (!state.isAdmin && (closed || needToken));
       }
 
       async function checkServerAndRegisterDevice() {
@@ -3444,8 +3615,8 @@ function doPost(e) {
           state.serverStatus.hasEventToken = Boolean(info.hasEventToken);
           state.serverStatus.publicGallery = Boolean(info.publicGallery);
           state.serverStatus.adminConfigured = Boolean(info.adminConfigured);
+          state.serverStatus.supportsDeleteOwn = Boolean(info.supportsDeleteOwn);
 
-          // Jika server v2 mendukung register, dapatkan signed deviceToken
           if (info.version >= 2) {
             if (!state.serverStatus.hasEventToken || state.settings.eventToken) {
               const reg = await gasPost({
@@ -3625,7 +3796,7 @@ function doPost(e) {
               setCameraSyncBar('Kamera siap. Foto dienkripsi & disimpan ke Google Drive.', 'ok');
             }
           } else {
-            setCameraSyncBar('Kamera siap. Foto tersimpan anonim di HP ini.');
+            setCameraSyncBar('Kamera siap. Foto tersimpan di HP ini.');
           }
           return;
         }
@@ -3910,8 +4081,11 @@ function doPost(e) {
         const fx = state.effects;
         const film = getFilmById(fx.film);
         let tw = 960, th = 1280;
-        if (fx.ratio === '4:3') { tw = 1200; th = 900; }
+        if (fx.ratio === '9:16') { tw = 810; th = 1440; }
+        else if (fx.ratio === '4:3') { tw = 1200; th = 900; }
+        else if (fx.ratio === '16:9') { tw = 1440; th = 810; }
         else if (fx.ratio === '1:1') { tw = 1080; th = 1080; }
+        const baseDim = Math.min(tw, th);
 
         const targetRatio = tw / th;
         const srcRatio = sw / sh;
@@ -4043,38 +4217,38 @@ function doPost(e) {
 
         if (fx.showStamp) {
           const stamp = state.settings.dateStampText || '03.01.2027';
-          const fontSize = Math.round(Math.min(tw, th) * 0.044);
+          const fontSize = Math.round(baseDim * 0.046);
           ctx.save();
           ctx.font = '700 ' + fontSize + 'px "Cormorant Garamond", Georgia, serif';
           ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
           if (fx.stampStyle === 'amber') { ctx.fillStyle = '#FFAE42'; ctx.shadowColor = 'rgba(255, 130, 0, 0.85)'; ctx.shadowBlur = 10; }
           else if (fx.stampStyle === 'red') { ctx.fillStyle = '#FF5945'; ctx.shadowColor = 'rgba(255, 45, 30, 0.8)'; ctx.shadowBlur = 10; }
           else { ctx.fillStyle = '#F4E9CC'; ctx.shadowColor = 'rgba(0, 0, 0, 0.78)'; ctx.shadowBlur = 6; }
-          ctx.fillText(stamp, tw - Math.round(tw * 0.045), th - Math.round(th * 0.04));
+          ctx.fillText(stamp, tw - Math.round(baseDim * 0.045), th - Math.round(baseDim * 0.04));
           ctx.restore();
         }
 
         let out = work;
         if (fx.frame === 'polaroid') {
-          const pad = Math.round(tw * 0.05), bottom = Math.round(tw * 0.16);
+          const pad = Math.round(baseDim * 0.055), bottom = Math.round(baseDim * 0.16);
           out = document.createElement('canvas');
           out.width = tw + pad * 2; out.height = th + pad + bottom;
           const oCtx = out.getContext('2d');
           oCtx.fillStyle = '#FCFBF8'; oCtx.fillRect(0, 0, out.width, out.height);
           oCtx.drawImage(work, pad, pad);
           oCtx.fillStyle = '#2B302F';
-          oCtx.font = 'italic 600 ' + Math.round(tw * 0.048) + 'px "Cormorant Garamond", Georgia, serif';
+          oCtx.font = 'italic 600 ' + Math.round(baseDim * 0.048) + 'px "Cormorant Garamond", Georgia, serif';
           oCtx.textAlign = 'center';
           oCtx.fillText(state.settings.eventTitle + '  |  ' + (state.settings.dateStampText || '03.01.2027'), out.width / 2, th + pad + Math.round(bottom * 0.58));
         } else if (fx.frame === 'filmstrip') {
-          const band = Math.round(th * 0.08), side = Math.round(tw * 0.025);
+          const band = Math.round(baseDim * 0.08), side = Math.round(baseDim * 0.026);
           out = document.createElement('canvas');
           out.width = tw + side * 2; out.height = th + band * 2;
           const oCtx = out.getContext('2d');
           oCtx.fillStyle = '#141514'; oCtx.fillRect(0, 0, out.width, out.height);
           oCtx.drawImage(work, side, band);
           oCtx.fillStyle = 'rgba(248, 246, 240, 0.9)';
-          const holeW = Math.round(tw * 0.04), holeH = Math.round(band * 0.44);
+          const holeW = Math.round(baseDim * 0.04), holeH = Math.round(band * 0.44);
           for (let x = side + 20; x < out.width - holeW - 12; x += Math.round(holeW * 1.9)) {
             oCtx.fillRect(x, Math.round((band - holeH) / 2), holeW, holeH);
             oCtx.fillRect(x, th + band + Math.round((band - holeH) / 2), holeW, holeH);
@@ -4089,25 +4263,70 @@ function doPost(e) {
       }
 
       /* ============================================================
-         9. Capture, Signed Upload, Quota & Pending Retry
+         9. Capture, Signed Upload, Guest Delete & Quota
          ============================================================ */
       function renderQuotaUI() {
         const remaining = Math.max(0, MAX_PHOTOS_PER_DEVICE - state.usedCount);
         const txt = document.getElementById('quotaText');
         if (txt) {
           txt.textContent = remaining > 0
-            ? 'Sisa ' + remaining + ' dari ' + MAX_PHOTOS_PER_DEVICE + ' foto anonim'
-            : 'Kuota ' + MAX_PHOTOS_PER_DEVICE + '/' + MAX_PHOTOS_PER_DEVICE + ' foto terpakai';
+            ? 'Sisa ' + remaining + ' dari ' + MAX_PHOTOS_PER_DEVICE + ' jepretan'
+            : 'Seluruh ' + MAX_PHOTOS_PER_DEVICE + ' jepretan sudah terpakai';
         }
         const dots = document.getElementById('quotaDots');
         if (dots) {
           let html = '';
           for (let i = 0; i < MAX_PHOTOS_PER_DEVICE; i++) {
-            html += '<span class="quota-dot' + (i < state.usedCount ? ' used' : '') + '"></span>';
+            html += '<span class="quota-dot' + (i >= remaining ? ' used' : '') + '"></span>';
           }
           dots.innerHTML = html;
         }
         renderViewfinderGates();
+      }
+
+      async function deleteOwnPhotoOnDrive(record, allowRetry) {
+        const gasUrl = (state.settings.gasUrl || '').trim();
+        if (!gasUrl || !gasUrl.startsWith('http')) return { skipped: true };
+        try {
+          if (!state.deviceToken) {
+            const reg = await gasPost({
+              action: 'register',
+              deviceId: state.deviceId,
+              eventToken: state.settings.eventToken || ''
+            });
+            if (reg && reg.ok) saveDeviceToken(reg.deviceToken);
+          }
+          const data = await gasPost({
+            action: 'deleteOwn',
+            deviceId: state.deviceId,
+            deviceToken: state.deviceToken || '',
+            eventToken: state.settings.eventToken || '',
+            id: record.id,
+            fileId: record.fileId || ''
+          });
+          if (data && data.code === 'DEVICE_TOKEN_INVALID' && allowRetry !== false) {
+            saveDeviceToken('');
+            return deleteOwnPhotoOnDrive(record, false);
+          }
+          return data || { ok: false, error: 'Respons server kosong.' };
+        } catch (e) {
+          return { ok: false, error: 'Koneksi ke Drive terputus.' };
+        }
+      }
+
+      async function updateLastShotPreview() {
+        const thumb = document.getElementById('lastShotThumb');
+        const thumbImg = document.getElementById('lastShotImg');
+        if (!thumb || !thumbImg) return;
+        const locals = (await dbGetAllPhotos()).filter((p) => !state.developMode || p.developed);
+        if (locals.length === 0) {
+          thumbImg.removeAttribute('src');
+          thumb.classList.remove('visible');
+          return;
+        }
+        locals.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        thumbImg.src = locals[0].dataUrl;
+        thumb.classList.add('visible');
       }
 
       async function uploadPhotoToDrive(record, allowRetry) {
@@ -4146,7 +4365,12 @@ function doPost(e) {
           });
 
           if (data && data.ok) {
+            if (state.deletedIds.has(record.id)) {
+              await deleteOwnPhotoOnDrive({ id: record.id, fileId: data.fileId || '' }, true);
+              return { deleted: true };
+            }
             record.synced = true;
+            record.fileId = data.fileId || '';
             record.remoteUrl = data.url || '';
             try { await dbPutPhoto(record); } catch (e) {}
             if (typeof data.used === 'number') {
@@ -4237,7 +4461,9 @@ function doPost(e) {
 
         if (state.settings.gasUrl) {
           const up = await uploadPhotoToDrive(record, true);
-          if (up && up.ok) {
+          if (up && up.deleted) {
+            return;
+          } else if (up && up.ok) {
             showToast('Foto #' + state.usedCount + ' tersimpan aman di Google Drive.');
           } else if (savedLocally) {
             showToast('Foto #' + state.usedCount + ' disimpan di HP. ' + (up.error || ''), 3800);
@@ -4245,7 +4471,7 @@ function doPost(e) {
             showToast('Gagal menyimpan foto.', 3800);
           }
         } else if (savedLocally) {
-          showToast('Foto #' + state.usedCount + ' tersimpan anonim di HP!');
+          showToast('Foto #' + state.usedCount + ' tersimpan di HP!');
           updateFlashHint();
         }
       }
@@ -4261,7 +4487,7 @@ function doPost(e) {
         const activeSource = state.usingDemo ? demoCanvas : videoEl;
         const sw = state.usingDemo ? demoCanvas.width : videoEl.videoWidth;
         const sh = state.usingDemo ? demoCanvas.height : videoEl.videoHeight;
-        if (!sw || !sh) { showToast('Kamera belum siap. Coba Mode demo atau unggah foto.'); return; }
+        if (!sw || !sh) { showToast('Kamera belum siap. Coba Mode demo untuk melanjutkan.'); return; }
 
         state.isCapturing = true;
         renderViewfinderGates();
@@ -4304,23 +4530,6 @@ function doPost(e) {
         }
       }
 
-      function handleFileUpload(file) {
-        if (!file) return;
-        if (state.usedCount >= MAX_PHOTOS_PER_DEVICE) { renderQuotaUI(); return; }
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = async () => {
-            playShutterSound();
-            const dataUrl = bakeFilteredJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, { mirrorX: false });
-            await handleCapturedDataUrl(dataUrl);
-          };
-          img.onerror = () => showToast('File gambar tidak bisa dibaca.');
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
       /* ============================================================
          10. Galeri Roll (Private/Public + Auth Thumbnail Proxy)
          ============================================================ */
@@ -4337,7 +4546,6 @@ function doPost(e) {
           return;
         }
 
-        // Jika panitia terautentikasi, ambil daftar foto lewat endpoint admin (bisa baca galeri privat!)
         if (state.isAdmin && state.adminToken) {
           try {
             const data = await gasPost({ action: 'adminList', adminToken: state.adminToken });
@@ -4366,7 +4574,6 @@ function doPost(e) {
           return;
         }
 
-        // Mode tamu: hanya fetch bila server membuka PUBLIC_GALLERY
         try {
           let url = gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'action=list';
           if (state.settings.eventToken) url += '&token=' + encodeURIComponent(state.settings.eventToken);
@@ -4400,7 +4607,6 @@ function doPost(e) {
         const queue = state.allGalleryItems.filter((item) => item.source === 'remote' && item.needsProxy && item.fileId && !state.thumbCache.has(item.fileId));
         if (queue.length === 0) return;
 
-        // Fetch max 3 thumbnail paralel agar tidak membebani Apps Script
         let idx = 0;
         const worker = async () => {
           while (idx < queue.length) {
@@ -4414,7 +4620,8 @@ function doPost(e) {
               if (res && res.ok && res.dataUrl) {
                 state.thumbCache.set(current.fileId, res.dataUrl);
                 current.dataUrl = res.dataUrl;
-                const mediaEl = document.querySelector('[data-file-id="' + CSS.escape(current.fileId) + '"]');
+                const safeId = (window.CSS && typeof CSS.escape === 'function') ? CSS.escape(current.fileId) : current.fileId.replace(/"/g, '\\"');
+                const mediaEl = document.querySelector('[data-file-id="' + safeId + '"]');
                 if (mediaEl) {
                   mediaEl.innerHTML = '<img src="' + escHtml(res.dataUrl) + '" alt="Foto privat ' + escHtml(current.filmLabel || '') + '">';
                 }
@@ -4548,7 +4755,7 @@ function doPost(e) {
 
         document.getElementById('lbImage').src = item.dataUrl;
         document.getElementById('lbFilmMeta').textContent = item.filmLabel || getFilmById(item.filmStock).label;
-        document.getElementById('lbRecipeMeta').textContent = item.recipe || 'Kamera sekali pakai';
+        document.getElementById('lbRecipeMeta').textContent = (item.recipe || 'Kamera pernikahan') + (item.aspectRatio ? ' · ' + item.aspectRatio : '');
         document.getElementById('lbTimeMeta').textContent = formatTimestamp(item.createdAt);
 
         const delBtn = document.getElementById('lbDelete');
@@ -4556,8 +4763,9 @@ function doPost(e) {
           delBtn.style.display = state.isAdmin ? 'inline-flex' : 'none';
           delBtn.textContent = 'Hapus dari Drive';
         } else {
-          delBtn.style.display = 'inline-flex';
-          delBtn.textContent = 'Hapus lokal';
+          const driveClosed = !state.isAdmin && state.settings.gasUrl && state.serverStatus.checked && !state.serverStatus.uploadOpen && item.synced;
+          delBtn.style.display = driveClosed ? 'none' : 'inline-flex';
+          delBtn.textContent = item.synced ? 'Hapus & ambil ulang' : 'Hapus foto';
         }
 
         document.getElementById('lbStage').classList.toggle('polaroid-mode', state.lbPolaroid);
@@ -4578,8 +4786,17 @@ function doPost(e) {
         document.body.removeChild(a);
       }
 
+      function loadImageElement(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Gagal memuat gambar.'));
+          img.src = src;
+        });
+      }
+
       async function exportContactSheetPng() {
-        const locals = (await dbGetAllPhotos()).filter((p) => !state.developMode || p.developed).slice(0, 12);
+        const locals = (await dbGetAllPhotos()).filter((p) => (!state.developMode || p.developed) && p.dataUrl).slice(0, 12);
         if (locals.length === 0) { showToast('Belum ada foto lokal untuk dibuat kartu kontak.'); return; }
         showToast('Merangkai kartu kontak...');
         const cols = 3, rows = Math.ceil(locals.length / cols);
@@ -4595,167 +4812,391 @@ function doPost(e) {
         ctx.font = 'italic 600 58px "Cormorant Garamond", Georgia, serif';
         ctx.fillText(state.settings.eventTitle, c.width / 2, 74);
         ctx.font = '500 22px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#525958';
-        ctx.fillText('Kartu kontak foto anonim  |  ' + (state.settings.dateStampText || '03.01.2027'), c.width / 2, 112);
+        ctx.fillText('Kartu kontak kenangan pernikahan  |  ' + (state.settings.dateStampText || '03.01.2027'), c.width / 2, 112);
 
         for (let i = 0; i < locals.length; i++) {
-          const r = Math.floor(i / cols), col = i % cols;
-          const x = pad + col * (cellW + gap), y = headerH + r * (cellH + gap);
-          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, cellW, cellH);
-          await new Promise((resolve) => {
-            const img = new Image();
-            img.onload = () => {
-              const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-              const target = (cellW - 20) / (cellH - 56), sr = iw / ih;
-              let sx = 0, sy = 0, sw = iw, sh = ih;
-              if (sr > target) { sw = ih * target; sx = (iw - sw) / 2; }
-              else { sh = iw / target; sy = (ih - sh) / 2; }
-              ctx.drawImage(img, sx, sy, sw, sh, x + 10, y + 10, cellW - 20, cellH - 56);
-              ctx.fillStyle = '#525958'; ctx.font = '500 18px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'left';
-              ctx.fillText(locals[i].filmLabel || '', x + 12, y + cellH - 20);
-              resolve();
-            };
-            img.onerror = resolve;
-            img.src = locals[i].dataUrl;
-          });
+          const item = locals[i];
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const x = pad + col * (cellW + gap);
+          const y = headerH + row * (cellH + gap);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x, y, cellW, cellH);
+          ctx.strokeStyle = 'rgba(38,42,41,0.12)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, cellW, cellH);
+
+          try {
+            const img = await loadImageElement(item.dataUrl);
+            const targetW = cellW - 24;
+            const targetH = cellH - 64;
+            const srcRatio = img.width / img.height;
+            const dstRatio = targetW / targetH;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (srcRatio > dstRatio) {
+              sw = img.height * dstRatio;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / dstRatio;
+              sy = (img.height - sh) / 2;
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, x + 12, y + 12, targetW, targetH);
+          } catch (e) {}
+
+          ctx.fillStyle = '#262A29';
+          ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('#' + (i + 1) + '  ' + (item.filmLabel || 'Film'), x + 14, y + cellH - 22);
         }
-        downloadDataUrl(c.toDataURL('image/png'), 'kartu-kontak-anang-dinda.png');
-        showToast('Kartu kontak PNG diunduh.');
+
+        const slug = String(state.settings.eventTitle || 'anang-dinda').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'undangan';
+        downloadDataUrl(c.toDataURL('image/png'), 'kartu-kontak-' + slug + '.png');
+        showToast('Kartu kontak berhasil diunduh.');
       }
 
       async function exportAllZip() {
-        const locals = (await dbGetAllPhotos()).filter((p) => !state.developMode || p.developed);
+        const locals = (await dbGetAllPhotos()).filter((p) => (!state.developMode || p.developed) && p.dataUrl);
         if (locals.length === 0) { showToast('Belum ada foto lokal untuk diunduh.'); return; }
         if (typeof window.JSZip !== 'function') {
-          showToast('Pustaka ZIP belum termuat. Gunakan Unduh JPG per foto atau Kartu kontak.');
+          showToast('Library ZIP belum dimuat. Mengunduh foto satu per satu...');
+          locals.slice(0, 10).forEach((p, i) => {
+            setTimeout(() => downloadDataUrl(p.dataUrl, 'foto-' + (i + 1) + '-' + (p.filmStock || 'film') + '.jpg'), i * 350);
+          });
           return;
         }
-        showToast('Menyiapkan file ZIP...');
         try {
+          showToast('Menyiapkan file ZIP...');
           const zip = new window.JSZip();
+          const slug = String(state.settings.eventTitle || 'anang-dinda').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'undangan';
           locals.forEach((p, idx) => {
-            const b64 = (p.dataUrl || '').split(',')[1];
-            if (b64) zip.file('foto-' + String(idx + 1).padStart(2, '0') + '-' + (p.filmStock || 'film') + '.jpg', b64, { base64: true });
+            const parts = String(p.dataUrl || '').split(',');
+            if (parts.length === 2) {
+              const name = String(idx + 1).padStart(2, '0') + '_' + (p.filmStock || 'film') + '.jpg';
+              zip.file(name, parts[1], { base64: true });
+            }
           });
           const blob = await zip.generateAsync({ type: 'blob' });
           const url = URL.createObjectURL(blob);
-          downloadDataUrl(url, 'roll-foto-anang-dinda.zip');
+          downloadDataUrl(url, 'kenangan-' + slug + '.zip');
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast('File ZIP siap disimpan.');
-        } catch (e) { showToast('Gagal membuat file ZIP.'); }
+          showToast('File ZIP (' + locals.length + ' foto) siap diunduh.');
+        } catch (e) {
+          showToast('Gagal membuat file ZIP.');
+        }
       }
 
       /* ============================================================
-         11. Settings, Emblem, Guest QR (with EVENT_TOKEN) & Table Card
+         11. Event Identity, Settings Form, QR & Printable Table Card
          ============================================================ */
       function renderEventIdentity() {
         const s = state.settings;
-        document.getElementById('brandName').textContent = s.eventTitle;
-        document.getElementById('emblemTitle').textContent = s.eventTitle;
-        document.getElementById('footerEventNote').textContent = s.eventTitle + ' | ' + (s.dateStampText || '03.01.2027');
-        document.getElementById('emblemInitA').textContent = s.initA || 'A';
-        document.getElementById('emblemInitD').textContent = s.initD || 'D';
-        document.getElementById('emblemDateLeftTop').textContent = s.dateL1 || '03';
-        document.getElementById('emblemDateLeftBot').textContent = s.dateL2 || '01';
-        document.getElementById('emblemDateRightTop').textContent = s.dateR1 || '20';
-        document.getElementById('emblemDateRightBot').textContent = s.dateR2 || '27';
-        syncEffectsUI();
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        setTxt('brandName', s.eventTitle || 'Anang & Dinda');
+        setTxt('emblemDateL1', s.dateL1 || '03');
+        setTxt('emblemDateL2', s.dateL2 || '01');
+        setTxt('emblemDateR1', s.dateR1 || '20');
+        setTxt('emblemDateR2', s.dateR2 || '27');
+        setTxt('emblemInitA', s.initA || 'A');
+        setTxt('emblemInitD', s.initD || 'D');
+        setTxt('emblemTitle', s.eventTitle || 'Anang & Dinda');
+        setTxt('dateStampPreview', s.dateStampText || '03.01.2027');
+        setTxt('footerEventNote', (s.eventTitle || 'Anang & Dinda') + ' | ' + (s.dateStampText || '03.01.2027'));
+        document.title = (s.eventTitle || 'Anang & Dinda') + ' | Kamera Pernikahan';
       }
 
       function populateSettingsForm() {
         const s = state.settings;
-        document.getElementById('setEventTitle').value = s.eventTitle;
-        document.getElementById('setDateStampText').value = s.dateStampText;
-        document.getElementById('setInitA').value = s.initA;
-        document.getElementById('setInitD').value = s.initD;
-        document.getElementById('setDateL1').value = s.dateL1;
-        document.getElementById('setDateL2').value = s.dateL2;
-        document.getElementById('setDateR1').value = s.dateR1;
-        document.getElementById('setDateR2').value = s.dateR2;
-        document.getElementById('setAkadLine').value = s.akadLine;
-        document.getElementById('setResepsiLine').value = s.resepsiLine;
-        document.getElementById('setLocationLine').value = s.locationLine;
-        document.getElementById('setGasUrl').value = s.gasUrl || '';
-        document.getElementById('secEventToken').value = s.eventToken || '';
-        document.getElementById('toggleDefaultDevelop').checked = Boolean(s.defaultDevelopMode);
-
-        let defaultShare = s.shareUrl || '';
-        if (!defaultShare && window.location.protocol.startsWith('http')) {
-          defaultShare = window.location.origin + window.location.pathname;
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val || '';
+        };
+        setVal('setEventTitle', s.eventTitle);
+        setVal('setDateStampText', s.dateStampText);
+        setVal('setInitA', s.initA);
+        setVal('setInitD', s.initD);
+        setVal('setDateL1', s.dateL1);
+        setVal('setDateL2', s.dateL2);
+        setVal('setDateR1', s.dateR1);
+        setVal('setDateR2', s.dateR2);
+        setVal('setAkadLine', s.akadLine);
+        setVal('setResepsiLine', s.resepsiLine);
+        setVal('setLocationLine', s.locationLine);
+        setVal('setGasUrl', s.gasUrl);
+        setVal('setShareUrl', s.shareUrl || (window.location.protocol.startsWith('http') ? window.location.origin + window.location.pathname : ''));
+        const devEl = document.getElementById('toggleDefaultDevelop');
+        if (devEl) devEl.checked = Boolean(s.defaultDevelopMode);
+        const gasStatus = document.getElementById('gasStatusText');
+        if (gasStatus) {
+          gasStatus.textContent = s.gasUrl
+            ? 'URL tersimpan. Tekan Tes koneksi untuk memverifikasi server.'
+            : 'Belum terhubung.';
         }
-        document.getElementById('setShareUrl').value = defaultShare;
-        document.getElementById('gasStatusText').textContent = s.gasUrl
-          ? 'URL backend tersimpan. Tekan Tes koneksi untuk memverifikasi versi server.'
-          : 'Belum terhubung. Tempel URL /exec dari Apps Script.';
       }
 
-      function buildGuestUrl(base) {
-        let cleaned = (base || '').trim();
-        if (!cleaned) cleaned = 'https://example.com';
-        const gasUrl = (state.settings.gasUrl || '').trim();
-        const deployId = extractGasDeployId(gasUrl);
-        const evToken = (document.getElementById('secEventToken').value || state.settings.eventToken || '').trim();
+      function buildGuestUrl(rawBase) {
+        let base = String(rawBase || state.settings.shareUrl || '').trim();
+        if (!base) {
+          base = window.location.protocol.startsWith('http')
+            ? window.location.origin + window.location.pathname
+            : 'https://kamera.anangdinda.id/';
+        }
         try {
-          const u = new URL(cleaned);
-          u.searchParams.delete('admin');
-          u.searchParams.delete('mode');
-          if (deployId) { u.searchParams.set('g', deployId); u.searchParams.delete('api'); }
-          else if (gasUrl && gasUrl.startsWith('http')) { u.searchParams.set('api', gasUrl); u.searchParams.delete('g'); }
-          else { u.searchParams.delete('g'); u.searchParams.delete('api'); }
-          if (evToken) u.searchParams.set('t', evToken);
-          else u.searchParams.delete('t');
+          const u = new URL(base);
+          u.search = '';
+          u.hash = '';
+          u.searchParams.set('mode', 'guest');
+          const gasId = extractGasDeployId(state.settings.gasUrl);
+          if (gasId && !HARDCODED_GAS_URL) u.searchParams.set('g', gasId);
+          const tokenInput = document.getElementById('secEventToken');
+          const token = tokenInput && state.isAdmin && !state.adminLocalOnly
+            ? tokenInput.value.trim()
+            : (state.settings.eventToken || '');
+          if (token) u.searchParams.set('t', token);
           if (state.settings.defaultDevelopMode) u.searchParams.set('dev', '1');
-          else u.searchParams.delete('dev');
           return u.toString();
         } catch (e) {
-          let out = cleaned + (cleaned.includes('?') ? '&' : '?');
-          const parts = [];
-          if (deployId) parts.push('g=' + encodeURIComponent(deployId));
-          else if (gasUrl && gasUrl.startsWith('http')) parts.push('api=' + encodeURIComponent(gasUrl));
-          if (evToken) parts.push('t=' + encodeURIComponent(evToken));
-          if (state.settings.defaultDevelopMode) parts.push('dev=1');
-          return out + parts.join('&');
+          return base;
         }
       }
 
-      function drawQrToCanvas(canvas, text, fgColor, bgColor) {
+      function drawQrToCanvas(canvas, text, darkColor, lightColor) {
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const size = canvas.width;
-        ctx.fillStyle = bgColor || '#FFFFFF';
+        ctx.fillStyle = lightColor || '#FFFFFF';
         ctx.fillRect(0, 0, size, size);
+
         if (typeof window.qrcode !== 'function') {
-          ctx.fillStyle = '#525958'; ctx.font = '600 20px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('Hubungkan internet', size / 2, size / 2 - 10);
-          ctx.fillText('untuk render QR', size / 2, size / 2 + 20);
-          return false;
+          ctx.fillStyle = '#525958';
+          ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Memuat QR Code...', size / 2, size / 2);
+          return;
         }
-        const qr = window.qrcode(0, 'M');
-        qr.addData(text); qr.make();
-        const count = qr.getModuleCount();
-        const margin = 2;
-        const cell = size / (count + margin * 2);
-        ctx.fillStyle = fgColor || '#262A29';
-        for (let r = 0; r < count; r++) {
-          for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-              ctx.fillRect(Math.floor((c + margin) * cell), Math.floor((r + margin) * cell), Math.ceil(cell), Math.ceil(cell));
+
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 2;
+          const cellSize = size / (count + quiet * 2);
+          ctx.fillStyle = darkColor || '#262A29';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                const x = Math.floor((c + quiet) * cellSize);
+                const y = Math.floor((r + quiet) * cellSize);
+                const w = Math.ceil((c + quiet + 1) * cellSize) - x;
+                const h = Math.ceil((r + quiet + 1) * cellSize) - y;
+                ctx.fillRect(x, y, w, h);
+              }
             }
           }
+        } catch (e) {
+          ctx.fillStyle = '#A94B53';
+          ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('URL terlalu panjang untuk QR', size / 2, size / 2);
         }
-        return true;
       }
 
       function refreshLiveQr() {
-        const raw = document.getElementById('setShareUrl').value || window.location.href;
-        const guestUrl = buildGuestUrl(raw);
-        const qrCanvas = document.getElementById('qrCanvas');
-        if (qrCanvas) drawQrToCanvas(qrCanvas, guestUrl, '#262A29', '#FFFFFF');
-        const previewEl = document.getElementById('guestLinkPreview');
-        if (previewEl) previewEl.value = guestUrl;
+        const shareInput = document.getElementById('setShareUrl');
+        const previewInput = document.getElementById('guestLinkPreview');
         const warnEl = document.getElementById('qrGasWarning');
-        if (warnEl) warnEl.classList.toggle('visible', !(state.settings.gasUrl || '').trim());
+        const qrCanvas = document.getElementById('qrCanvas');
+        const guestUrl = buildGuestUrl(shareInput ? shareInput.value : '');
+        if (previewInput) previewInput.value = guestUrl;
+        if (warnEl) warnEl.classList.toggle('visible', !String(state.settings.gasUrl || '').trim());
+        drawQrToCanvas(qrCanvas, guestUrl, '#232726', '#FFFFFF');
       }
 
-      function downloadPrintableTableCard() {
+      function drawTrackedText(ctx, text, cx, y, tracking) {
+        const chars = Array.from(String(text || ''));
+        if (!chars.length) return;
+        const widths = chars.map((ch) => ctx.measureText(ch).width);
+        const total = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+        let x = cx - total / 2;
+        const prevAlign = ctx.textAlign;
+        ctx.textAlign = 'left';
+        chars.forEach((ch, idx) => {
+          ctx.fillText(ch, x, y);
+          x += widths[idx] + tracking;
+        });
+        ctx.textAlign = prevAlign;
+      }
+
+      function drawDiamondOrnament(ctx, cx, cy, size, fill) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = fill;
+        ctx.fillRect(-size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+
+      function drawDividerLine(ctx, cx, y, halfWidth, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx - halfWidth, y); ctx.lineTo(cx - 18, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 18, y); ctx.lineTo(cx + halfWidth, y); ctx.stroke();
+        drawDiamondOrnament(ctx, cx, y, 9, color);
+        ctx.beginPath(); ctx.arc(cx - 14, y, 2.4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 14, y, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawVerticalOrnament(ctx, x, topY, botY, color) {
+        const midY = (topY + botY) / 2;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x, topY); ctx.lineTo(x, midY - 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, midY + 14); ctx.lineTo(x, botY); ctx.stroke();
+        drawDiamondOrnament(ctx, x, midY, 8, color);
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, midY - 11, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, midY + 11, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, topY, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, botY, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBotanicalLeaf(ctx, x, y, len, wid, angle, colorA, colorB) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        const g = ctx.createLinearGradient(0, 0, len, 0);
+        g.addColorStop(0, colorA);
+        g.addColorStop(1, colorB);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(len * 0.28, -wid, len * 0.72, -wid * 0.85, len, 0);
+        ctx.bezierCurveTo(len * 0.72, wid * 0.85, len * 0.28, wid, 0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(4, 0);
+        ctx.quadraticCurveTo(len * 0.5, -wid * 0.06, len * 0.9, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawWatercolorPeony(ctx, cx, cy, r, pal, seedStart) {
+        let s = seedStart || 71;
+        const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        const halo = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.25);
+        halo.addColorStop(0, pal.halo);
+        halo.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2); ctx.fill();
+
+        const rings = [
+          { count: 7, dist: r * 0.54, pw: r * 0.54, ph: r * 0.44, col: pal.outer },
+          { count: 6, dist: r * 0.36, pw: r * 0.44, ph: r * 0.35, col: pal.mid },
+          { count: 5, dist: r * 0.2, pw: r * 0.32, ph: r * 0.26, col: pal.inner }
+        ];
+        rings.forEach((ring, ri) => {
+          for (let i = 0; i < ring.count; i++) {
+            const ang = (i / ring.count) * Math.PI * 2 + ri * 0.52 + (rnd() - 0.5) * 0.26;
+            const px = Math.cos(ang) * ring.dist;
+            const py = Math.sin(ang) * ring.dist;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(ang);
+            const g = ctx.createRadialGradient(-ring.pw * 0.15, 0, ring.ph * 0.08, 0, 0, ring.pw * 0.9);
+            g.addColorStop(0, pal.highlight);
+            g.addColorStop(0.55, ring.col);
+            g.addColorStop(1, pal.edge);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, ring.pw, ring.ph, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        const core = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 0.28);
+        core.addColorStop(0, pal.core);
+        core.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = core;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(218, 178, 92, 0.72)';
+        for (let k = 0; k < 7; k++) {
+          const a = rnd() * Math.PI * 2;
+          const d = rnd() * r * 0.12;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawRoseBud(ctx, cx, cy, size, angle, petalCol, sepalCol) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.fillStyle = petalCol;
+        ctx.beginPath();
+        ctx.ellipse(size * 0.35, 0, size * 0.56, size * 0.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 245, 240, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(size * 0.28, -size * 0.1, size * 0.3, size * 0.18, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        drawBotanicalLeaf(ctx, -size * 0.1, 0, size * 0.75, size * 0.22, -0.58, sepalCol, '#537357');
+        drawBotanicalLeaf(ctx, -size * 0.1, 0, size * 0.72, size * 0.22, 0.55, sepalCol, '#48684D');
+        ctx.restore();
+      }
+
+      function drawGoldSprig(ctx, x, y, len, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = 'rgba(184, 139, 68, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(len * 0.5, -18, len, 0); ctx.stroke();
+        ctx.fillStyle = 'rgba(204, 166, 94, 0.52)';
+        [0.28, 0.52, 0.76, 0.96].forEach((t, i) => {
+          const lx = len * t, ly = -Math.sin(t * Math.PI) * 14;
+          const side = i % 2 === 0 ? -1 : 1;
+          ctx.beginPath(); ctx.ellipse(lx, ly + side * 8, 9, 4.5, side * 0.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function parseScheduleBlock(rawLine, fallbackTitle) {
+        const clean = String(rawLine || '').trim();
+        const parts = clean.split(':');
+        if (parts.length >= 2) {
+          const title = parts[0].trim().toUpperCase();
+          const rest = parts.slice(1).join(':').trim();
+          const timeSplit = rest.split(/\s+pukul\s+/i);
+          if (timeSplit.length >= 2) {
+            return { title: title, line1: timeSplit[0].trim(), line2: 'Pukul ' + timeSplit.slice(1).join(' ').trim() };
+          }
+          return { title: title, line1: rest, line2: '' };
+        }
+        return { title: fallbackTitle, line1: clean, line2: '' };
+      }
+
+      async function downloadPrintableTableCard() {
+        if (document.fonts && document.fonts.ready) {
+          try { await Promise.race([document.fonts.ready, delay(1500)]); } catch (e) {}
+        }
+
         const s = state.settings;
         const guestUrl = buildGuestUrl(document.getElementById('setShareUrl').value || window.location.href);
         const c = document.createElement('canvas');
@@ -4763,81 +5204,214 @@ function doPost(e) {
         const ctx = c.getContext('2d');
 
         const bg = ctx.createLinearGradient(0, 0, c.width, c.height);
-        bg.addColorStop(0, '#F6F7F8'); bg.addColorStop(0.5, '#E9ECED'); bg.addColorStop(1, '#F3F4F5');
+        bg.addColorStop(0, '#F9F9F8');
+        bg.addColorStop(0.35, '#EEF0F1');
+        bg.addColorStop(0.7, '#F5F6F5');
+        bg.addColorStop(1, '#E7EAEB');
         ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
 
-        let seed = 409;
+        let seed = 421;
         const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-        for (let v = 0; v < 22; v++) {
-          ctx.beginPath();
-          let x = rand() * c.width, y = rand() * c.height;
-          ctx.moveTo(x, y);
-          for (let k = 0; k < 10; k++) { x += (rand() - 0.35) * 140; y += rand() * 140; ctx.lineTo(x, y); }
-          ctx.strokeStyle = 'rgba(136,144,146,' + (0.07 + rand() * 0.08).toFixed(3) + ')';
-          ctx.lineWidth = 1.5 + rand() * 3; ctx.stroke();
+
+        for (let i = 0; i < 16; i++) {
+          const cx = rand() * c.width, cy = rand() * c.height, rad = 180 + rand() * 380;
+          const cloud = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
+          cloud.addColorStop(0, rand() > 0.45 ? 'rgba(198,205,208,0.22)' : 'rgba(255,255,255,0.52)');
+          cloud.addColorStop(1, 'rgba(240,242,243,0)');
+          ctx.fillStyle = cloud; ctx.fillRect(0, 0, c.width, c.height);
         }
 
-        const drawCluster = (cx, cy, colors) => {
-          colors.forEach((col, i) => {
-            ctx.fillStyle = col;
-            ctx.beginPath(); ctx.arc(cx + Math.cos(i * 1.4) * 58, cy + Math.sin(i * 1.4) * 52, 74 - i * 8, 0, Math.PI * 2); ctx.fill();
-          });
+        for (let v = 0; v < 20; v++) {
+          ctx.beginPath();
+          let x = rand() * c.width * 1.15 - c.width * 0.08;
+          let y = rand() * c.height * 0.9 - 60;
+          ctx.moveTo(x, y);
+          const dirX = (rand() > 0.3 ? 1 : -1) * (40 + rand() * 55);
+          const dirY = 48 + rand() * 68;
+          for (let k = 0; k < 9; k++) {
+            const cpx = x + dirX * 0.45 + (rand() - 0.5) * 65;
+            const cpy = y + dirY * 0.45 + (rand() - 0.5) * 55;
+            x += dirX + (rand() - 0.5) * 48;
+            y += dirY + (rand() - 0.5) * 44;
+            ctx.quadraticCurveTo(cpx, cpy, x, y);
+          }
+          ctx.strokeStyle = 'rgba(146,154,158,' + (0.04 + rand() * 0.06).toFixed(3) + ')';
+          ctx.lineWidth = 4 + rand() * 8;
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(116,126,130,' + (0.06 + rand() * 0.08).toFixed(3) + ')';
+          ctx.lineWidth = 0.9 + rand() * 1.6;
+          ctx.stroke();
+        }
+
+        const blushPal = {
+          halo: 'rgba(232,182,178,0.34)', outer: 'rgba(218,154,150,0.72)', mid: 'rgba(232,178,174,0.82)',
+          inner: 'rgba(244,212,208,0.88)', highlight: 'rgba(255,244,240,0.9)', edge: 'rgba(182,110,112,0.52)', core: 'rgba(164,88,92,0.5)'
         };
-        drawCluster(40, 120, ['rgba(42,87,94,0.45)', 'rgba(217,155,151,0.72)', 'rgba(118,164,194,0.68)', 'rgba(241,207,203,0.7)']);
-        drawCluster(1040, 140, ['rgba(88,127,122,0.4)', 'rgba(235,222,192,0.82)', 'rgba(210,136,136,0.58)']);
-        drawCluster(1020, 1420, ['rgba(42,87,94,0.42)', 'rgba(220,162,158,0.68)', 'rgba(245,232,208,0.72)']);
+        const bluePal = {
+          halo: 'rgba(128,174,204,0.3)', outer: 'rgba(84,136,172,0.74)', mid: 'rgba(122,168,198,0.82)',
+          inner: 'rgba(186,214,232,0.88)', highlight: 'rgba(232,244,252,0.9)', edge: 'rgba(56,96,128,0.58)', core: 'rgba(42,74,104,0.48)'
+        };
+        const ivoryPal = {
+          halo: 'rgba(234,220,188,0.36)', outer: 'rgba(220,206,174,0.76)', mid: 'rgba(238,228,202,0.86)',
+          inner: 'rgba(250,245,232,0.92)', highlight: 'rgba(255,253,246,0.94)', edge: 'rgba(184,166,128,0.5)', core: 'rgba(176,144,92,0.42)'
+        };
 
-        ctx.strokeStyle = 'rgba(184, 139, 68, 0.45)'; ctx.lineWidth = 2;
-        ctx.strokeRect(48, 48, c.width - 96, c.height - 96);
+        drawGoldSprig(ctx, 88, 224, 155, -0.52);
+        drawBotanicalLeaf(ctx, 12, 165, 195, 44, 0.34, 'rgba(66,112,110,0.88)', 'rgba(36,74,80,0.78)');
+        drawBotanicalLeaf(ctx, -18, 245, 170, 42, -0.18, 'rgba(84,128,124,0.82)', 'rgba(42,84,88,0.72)');
+        drawBotanicalLeaf(ctx, 52, 42, 155, 36, 0.72, 'rgba(92,134,128,0.78)', 'rgba(48,86,88,0.68)');
+        drawWatercolorPeony(ctx, 48, 122, 118, blushPal, 19);
+        drawWatercolorPeony(ctx, 18, 266, 86, bluePal, 43);
 
-        ctx.fillStyle = '#525958'; ctx.textAlign = 'center';
-        ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('•  KAMERA PERNIKAHAN ANONIM  •', c.width / 2, 160);
+        drawGoldSprig(ctx, 992, 238, 148, Math.PI + 0.54);
+        drawBotanicalLeaf(ctx, 1068, 122, 186, 42, Math.PI - 0.38, 'rgba(64,108,108,0.84)', 'rgba(34,74,80,0.76)');
+        drawBotanicalLeaf(ctx, 1084, 210, 160, 38, Math.PI + 0.16, 'rgba(88,132,126,0.8)', 'rgba(44,86,90,0.68)');
+        drawRoseBud(ctx, 976, 82, 56, 2.38, 'rgba(198,118,118,0.86)', 'rgba(104,126,82,0.82)');
+        drawWatercolorPeony(ctx, 1034, 196, 112, ivoryPal, 73);
 
-        const capX = c.width / 2, capY = 330;
-        ctx.strokeStyle = '#262A29'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.roundRect(capX - 78, capY - 118, 156, 236, 78); ctx.stroke();
+        drawBotanicalLeaf(ctx, -12, 742, 152, 36, -0.28, 'rgba(62,108,108,0.82)', 'rgba(36,74,80,0.72)');
+        drawBotanicalLeaf(ctx, -18, 816, 140, 34, 0.42, 'rgba(84,128,124,0.76)', 'rgba(40,82,86,0.68)');
+        drawWatercolorPeony(ctx, 18, 704, 88, blushPal, 101);
+        drawWatercolorPeony(ctx, -6, 828, 72, bluePal, 131);
 
-        ctx.fillStyle = '#262A29'; ctx.font = '700 54px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(s.dateL1 || '03', capX - 150, capY - 14);
-        ctx.fillText(s.dateL2 || '01', capX - 150, capY + 46);
-        ctx.fillText(s.dateR1 || '20', capX + 150, capY - 14);
-        ctx.fillText(s.dateR2 || '27', capX + 150, capY + 46);
+        drawBotanicalLeaf(ctx, 1090, 772, 150, 36, Math.PI + 0.28, 'rgba(64,108,108,0.8)', 'rgba(36,74,80,0.72)');
+        drawWatercolorPeony(ctx, 1068, 816, 94, ivoryPal, 157);
+        drawRoseBud(ctx, 1016, 704, 48, 2.55, 'rgba(218,150,148,0.84)', 'rgba(102,126,86,0.8)');
 
-        const gGrad = ctx.createLinearGradient(capX - 60, capY - 80, capX + 60, capY + 80);
-        gGrad.addColorStop(0, '#CFA95D'); gGrad.addColorStop(1, '#8F682A');
-        ctx.fillStyle = gGrad; ctx.font = '600 108px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(s.initA || 'A', capX - 18, capY - 8);
-        ctx.fillText(s.initD || 'D', capX + 22, capY + 72);
+        drawBotanicalLeaf(ctx, 12, 1480, 148, 34, -0.58, 'rgba(66,112,110,0.78)', 'rgba(36,74,80,0.68)');
+        drawRoseBud(ctx, 76, 1456, 42, -0.78, 'rgba(222,162,158,0.85)', 'rgba(102,126,86,0.8)');
 
-        ctx.fillStyle = '#262A29'; ctx.font = 'italic 600 94px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText(s.eventTitle, c.width / 2, 560);
+        drawBotanicalLeaf(ctx, 1076, 1486, 162, 36, Math.PI + 0.52, 'rgba(62,106,108,0.8)', 'rgba(34,70,76,0.7)');
+        drawWatercolorPeony(ctx, 1022, 1468, 84, blushPal, 193);
 
-        const qrBoxSize = 480, qrX = (c.width - qrBoxSize) / 2, qrY = 630;
+        const goldGrad = ctx.createLinearGradient(0, 40, c.width, 1480);
+        goldGrad.addColorStop(0, '#D6B46C');
+        goldGrad.addColorStop(0.5, '#A97D35');
+        goldGrad.addColorStop(1, '#CFA95D');
+        ctx.strokeStyle = goldGrad;
+        ctx.lineWidth = 2.6;
+        ctx.strokeRect(42, 42, c.width - 84, c.height - 84);
+        ctx.strokeStyle = 'rgba(184, 139, 68, 0.36)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(56, 56, c.width - 112, c.height - 112);
+        [[49, 49], [c.width - 49, 49], [49, c.height - 49], [c.width - 49, c.height - 49]].forEach(([dx, dy]) => {
+          drawDiamondOrnament(ctx, dx, dy, 10, '#B88B44');
+        });
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#4B5352';
+        ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+        drawTrackedText(ctx, '•  MOMEN PERNIKAHAN  •', c.width / 2, 138, 4.2);
+
+        const capX = c.width / 2, capY = 276;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+        ctx.beginPath(); ctx.roundRect(capX - 70, capY - 102, 140, 204, 70); ctx.fill();
+        ctx.strokeStyle = '#262A29'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.strokeStyle = 'rgba(184, 139, 68, 0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(capX - 62, capY - 94, 124, 188, 62); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#262A29';
+        ctx.font = '700 48px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(s.dateL1 || '03', capX - 138, capY - 12);
+        ctx.fillText(s.dateL2 || '01', capX - 138, capY + 42);
+        ctx.fillText(s.dateR1 || '20', capX + 138, capY - 12);
+        ctx.fillText(s.dateR2 || '27', capX + 138, capY + 42);
+        ctx.strokeStyle = 'rgba(184, 139, 68, 0.55)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(capX - 166, capY + 2); ctx.lineTo(capX - 110, capY + 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(capX + 110, capY + 2); ctx.lineTo(capX + 166, capY + 2); ctx.stroke();
+
+        const initGrad = ctx.createLinearGradient(capX - 50, capY - 80, capX + 50, capY + 80);
+        initGrad.addColorStop(0, '#D4B06A');
+        initGrad.addColorStop(0.5, '#B3863C');
+        initGrad.addColorStop(1, '#8A6223');
+        ctx.fillStyle = initGrad;
+        ctx.font = '600 96px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(s.initA || 'A', capX - 17, capY - 8);
+        ctx.fillText(s.initD || 'D', capX + 19, capY + 64);
+
+        ctx.fillStyle = '#232726';
+        ctx.font = 'italic 600 98px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(s.eventTitle, c.width / 2, 480);
+
+        drawDividerLine(ctx, c.width / 2, 518, 175, 'rgba(184, 139, 68, 0.72)');
+
+        ctx.fillStyle = '#4B5352';
+        ctx.font = 'italic 500 32px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Abadikan & bagikan sudut pandang terbaikmu hari ini', c.width / 2, 562);
+
+        const qrBoxSize = 460, qrX = (c.width - qrBoxSize) / 2, qrY = 598;
+        ctx.save();
+        ctx.shadowColor = 'rgba(30, 36, 35, 0.14)';
+        ctx.shadowBlur = 34;
+        ctx.shadowOffsetY = 14;
         ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.roundRect(qrX, qrY, qrBoxSize, qrBoxSize, 28); ctx.fill();
-        ctx.strokeStyle = 'rgba(38,42,41,0.16)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(qrX, qrY, qrBoxSize, qrBoxSize, 26); ctx.fill();
+        ctx.restore();
 
-        const tmpQr = document.createElement('canvas'); tmpQr.width = 410; tmpQr.height = 410;
-        drawQrToCanvas(tmpQr, guestUrl, '#262A29', '#FFFFFF');
-        ctx.drawImage(tmpQr, qrX + 35, qrY + 35);
+        ctx.strokeStyle = 'rgba(184, 139, 68, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(qrX, qrY, qrBoxSize, qrBoxSize, 26); ctx.stroke();
 
-        ctx.fillStyle = '#262A29'; ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Arahkan kamera HP ke kode QR ini', c.width / 2, 1185);
-        ctx.font = '400 28px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#525958';
-        ctx.fillText('Bagikan hingga 10 foto anonim terbaikmu', c.width / 2, 1235);
-        ctx.fillText('tanpa perlu install aplikasi atau login', c.width / 2, 1275);
+        const brk = 28, padB = 14;
+        ctx.strokeStyle = '#B88B44'; ctx.lineWidth = 3;
+        [[qrX - padB, qrY - padB, 1, 1], [qrX + qrBoxSize + padB, qrY - padB, -1, 1],
+         [qrX - padB, qrY + qrBoxSize + padB, 1, -1], [qrX + qrBoxSize + padB, qrY + qrBoxSize + padB, -1, -1]].forEach(([bx, by, sx, sy]) => {
+          ctx.beginPath();
+          ctx.moveTo(bx, by + sy * brk); ctx.lineTo(bx, by); ctx.lineTo(bx + sx * brk, by);
+          ctx.stroke();
+        });
 
-        ctx.strokeStyle = 'rgba(38,42,41,0.16)';
-        ctx.beginPath(); ctx.moveTo(220, 1330); ctx.lineTo(c.width - 220, 1330); ctx.stroke();
+        const tmpQr = document.createElement('canvas'); tmpQr.width = 400; tmpQr.height = 400;
+        drawQrToCanvas(tmpQr, guestUrl, '#232726', '#FFFFFF');
+        ctx.drawImage(tmpQr, qrX + 30, qrY + 30);
 
-        ctx.fillStyle = '#262A29'; ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(s.akadLine, c.width / 2, 1378);
-        ctx.fillText(s.resepsiLine, c.width / 2, 1412);
-        ctx.fillStyle = '#525958';
-        ctx.fillText(s.locationLine, c.width / 2, 1446);
+        ctx.fillStyle = '#232726';
+        ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Pindai QR untuk Mulai Memotret', c.width / 2, 1130);
 
-        downloadDataUrl(c.toDataURL('image/png'), 'kartu-meja-qr-anang-dinda.png');
+        ctx.fillStyle = '#4B5352';
+        ctx.font = '500 25px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Tangkap hingga 10 momen spesial untuk album kami', c.width / 2, 1176);
+
+        ctx.fillStyle = '#646C6B';
+        ctx.font = '400 22px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Langsung dari kamera HP  ·  Tanpa perlu install aplikasi', c.width / 2, 1212);
+
+        drawDividerLine(ctx, c.width / 2, 1252, 230, 'rgba(184, 139, 68, 0.55)');
+
+        const akad = parseScheduleBlock(s.akadLine, 'AKAD NIKAH');
+        const resepsi = parseScheduleBlock(s.resepsiLine, 'RESEPSI');
+
+        ctx.fillStyle = '#9B712D';
+        ctx.font = '700 22px "Cormorant Garamond", Georgia, serif';
+        drawTrackedText(ctx, akad.title, 332, 1298, 2.5);
+        drawTrackedText(ctx, resepsi.title, 748, 1298, 2.5);
+
+        ctx.fillStyle = '#262A29';
+        ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(akad.line1, 332, 1330);
+        ctx.fillText(resepsi.line1, 748, 1330);
+
+        ctx.fillStyle = '#4B5352';
+        ctx.font = '400 20px "Plus Jakarta Sans", sans-serif';
+        if (akad.line2) ctx.fillText(akad.line2, 332, 1358);
+        if (resepsi.line2) ctx.fillText(resepsi.line2, 748, 1358);
+
+        drawVerticalOrnament(ctx, c.width / 2, 1280, 1364, 'rgba(184, 139, 68, 0.65)');
+
+        const loc = String(s.locationLine || '').trim();
+        ctx.fillStyle = '#4B5352';
+        ctx.font = loc.length > 56 ? '500 19px "Plus Jakarta Sans", sans-serif' : '500 21px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(loc, c.width / 2, 1402);
+
+        ctx.fillStyle = '#6A7270';
+        ctx.font = 'italic 500 24px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Terima kasih telah menjadi bagian dari hari bahagia kami', c.width / 2, 1438);
+
+        const slug = String(s.eventTitle || 'anang-dinda').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'undangan';
+        downloadDataUrl(c.toDataURL('image/png'), 'kartu-meja-' + slug + '.png');
         showToast('Kartu meja QR (1080x1520) berhasil diunduh.');
       }
 
@@ -4878,7 +5452,6 @@ function doPost(e) {
         document.getElementById('tabGaleri').addEventListener('click', () => switchTab('galeri'));
         document.getElementById('tabPengaturan').addEventListener('click', () => switchTab('pengaturan'));
 
-        // Footer admin login trigger
         document.getElementById('btnOpenAdminLogin').addEventListener('click', () => openAdminLoginModal());
         document.getElementById('btnCloseAdminLogin').addEventListener('click', () => document.getElementById('adminLoginModal').classList.remove('open'));
         document.getElementById('adminLoginModal').addEventListener('click', (e) => {
@@ -4941,7 +5514,6 @@ function doPost(e) {
           }
         });
 
-        // Event access token gate submit
         document.getElementById('accessGateForm').addEventListener('submit', async (ev) => {
           ev.preventDefault();
           const code = document.getElementById('inputEventTokenGate').value.trim();
@@ -4975,21 +5547,12 @@ function doPost(e) {
           }
         });
 
-        // Camera fallback & gate actions
         document.getElementById('btnRetryCamera').addEventListener('click', () => startCamera());
         document.getElementById('btnUseDemo').addEventListener('click', () => startDemoLoop());
-        document.getElementById('btnFallbackUpload').addEventListener('click', () => document.getElementById('fileUploadInput').click());
         document.getElementById('btnQuotaGoGallery').addEventListener('click', () => switchTab('galeri'));
         document.getElementById('btnClosedGoGallery').addEventListener('click', () => switchTab('galeri'));
 
-        // Shutter & Utility
         document.getElementById('btnShutter').addEventListener('click', () => captureShutter());
-        document.getElementById('btnUploadPhoto').addEventListener('click', () => document.getElementById('fileUploadInput').click());
-        document.getElementById('fileUploadInput').addEventListener('change', (ev) => {
-          const file = ev.target.files && ev.target.files[0];
-          ev.target.value = '';
-          if (file) handleFileUpload(file);
-        });
 
         document.getElementById('btnToggleFlash').addEventListener('click', () => {
           state.effects.flash = !state.effects.flash; saveEffects(); syncEffectsUI(); updateFlashHint();
@@ -5003,7 +5566,13 @@ function doPost(e) {
         document.getElementById('btnToggleSound').addEventListener('click', () => {
           state.effects.sound = !state.effects.sound; saveEffects(); syncEffectsUI();
         });
-        document.getElementById('lastShotThumb').addEventListener('click', () => switchTab('galeri'));
+        document.getElementById('lastShotThumb').addEventListener('click', async () => {
+          const locals = (await dbGetAllPhotos()).filter((p) => !state.developMode || p.developed);
+          if (locals.length === 0) { switchTab('galeri'); return; }
+          locals.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.allGalleryItems = locals;
+          openLightbox(0);
+        });
 
         document.querySelectorAll('#ratioToggle .seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => { state.effects.ratio = btn.dataset.ratio; saveEffects(); syncEffectsUI(); });
@@ -5060,7 +5629,6 @@ function doPost(e) {
         bindBool('btnFxAberration', 'aberration'); bindBool('btnFxSoftFocus', 'softFocus');
         bindBool('btnFxTiltShift', 'tiltShift'); bindBool('btnFxDust', 'dust');
 
-        // Gallery controls
         document.getElementById('filterGalleryFilm').addEventListener('change', () => loadAndRenderGallery(false));
         document.getElementById('filterGallerySource').addEventListener('change', () => loadAndRenderGallery(false));
         document.getElementById('btnSyncPending').addEventListener('click', () => syncPendingPhotos(false));
@@ -5076,7 +5644,6 @@ function doPost(e) {
         document.getElementById('btnExportContactSheet').addEventListener('click', () => exportContactSheetPng());
         document.getElementById('btnExportZip').addEventListener('click', () => exportAllZip());
 
-        // Lightbox
         document.getElementById('lbClose').addEventListener('click', () => closeLightbox());
         document.getElementById('lightboxModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLightbox(); });
         document.getElementById('lbPrev').addEventListener('click', () => {
@@ -5103,7 +5670,7 @@ function doPost(e) {
             document.getElementById('lbDelete').textContent = 'Yakin hapus?';
             state.deleteConfirmTimer = setTimeout(() => {
               state.deleteConfirmArmed = false;
-              document.getElementById('lbDelete').textContent = item.source === 'remote' ? 'Hapus dari Drive' : 'Hapus lokal';
+              document.getElementById('lbDelete').textContent = item.source === 'remote' ? 'Hapus dari Drive' : (item.synced ? 'Hapus & ambil ulang' : 'Hapus foto');
             }, 3500);
             return;
           }
@@ -5123,10 +5690,35 @@ function doPost(e) {
               showToast((res && res.error) || 'Gagal menghapus foto di Drive.');
             }
           } else {
+            state.deletedIds.add(item.id);
             await dbDeletePhoto(item.id);
+            persistQuota(Math.max(0, state.usedCount - 1));
+            renderQuotaUI();
+            state.allGalleryItems = state.allGalleryItems.filter((p) => p.id !== item.id);
             closeLightbox();
-            showToast('Foto lokal dihapus.');
-            loadAndRenderGallery(false);
+            await updateLastShotPreview();
+            if (document.getElementById('viewGaleri').classList.contains('active')) {
+              loadAndRenderGallery(false);
+            }
+
+            if (item.synced && state.settings.gasUrl) {
+              const delRes = await deleteOwnPhotoOnDrive(item, true);
+              if (delRes && delRes.ok) {
+                if (typeof delRes.used === 'number') {
+                  persistQuota(delRes.used);
+                  renderQuotaUI();
+                }
+                state.remotePhotos = state.remotePhotos.filter((p) => p.id !== item.id && (!item.fileId || p.fileId !== item.fileId));
+                if (item.fileId) state.thumbCache.delete(item.fileId);
+                showToast('Foto dihapus dari HP & Drive. Kuota kembali +1!');
+              } else if (delRes && delRes.code === 'UPLOAD_CLOSED') {
+                showToast('Foto dihapus dari HP, sesi Drive sudah ditutup.');
+              } else {
+                showToast('Foto dihapus dari HP & kuota kembali. (Upgrade Code.gs v2 agar ikut terhapus di Drive.)', 4000);
+              }
+            } else {
+              showToast('Foto dihapus. Kamu bisa memotret ulang!');
+            }
           }
         });
 
@@ -5137,7 +5729,6 @@ function doPost(e) {
           else if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
         });
 
-        // Admin Server Security Controls
         document.getElementById('btnGenEventToken').addEventListener('click', () => {
           const code = generateRandomAccessCode();
           document.getElementById('secEventToken').value = code;
@@ -5157,7 +5748,7 @@ function doPost(e) {
           const uploadOpen = document.getElementById('secUploadOpen').checked;
           const publicGallery = document.getElementById('secPublicGallery').checked;
           const eventToken = document.getElementById('secEventToken').value.trim();
-          const maxTotalPhotos = Number(document.getElementById('secMaxTotal').value || 1000);
+          const maxTotalPhotos = Number(document.getElementById('secMaxTotal').value || 999999);
 
           statusEl.textContent = 'Menyimpan konfigurasi ke server Google Apps Script...';
           statusEl.className = 'field-hint';
@@ -5186,7 +5777,6 @@ function doPost(e) {
           }
         });
 
-        // Settings Save & Drive Backend
         document.getElementById('btnSaveEventSettings').addEventListener('click', () => {
           state.settings.eventTitle = document.getElementById('setEventTitle').value.trim() || 'Anang & Dinda';
           state.settings.dateStampText = document.getElementById('setDateStampText').value.trim() || '03.01.2027';
@@ -5233,7 +5823,7 @@ function doPost(e) {
             const data = parseGasResponseText(rawText);
             if (data && data.ok) {
               const infoMsg = data.version >= 2
-                ? 'Terhubung ke Code.gs v2 | ADMIN_KEY: ' + (data.adminConfigured ? 'terpasang' : 'BELUM DIATUR') + ' | Upload: ' + (data.uploadOpen ? 'terbuka' : 'ditutup') + ' | Galeri: ' + (data.publicGallery ? 'publik' : 'privat')
+                ? 'Terhubung ke Code.gs v2 | ADMIN_KEY: ' + (data.adminConfigured ? 'terpasang' : 'BELUM DIATUR') + ' | Upload: ' + (data.uploadOpen ? 'terbuka' : 'ditutup') + ' | Galeri: ' + (data.publicGallery ? 'publik' : 'privat') + ' | Hapus tamu: ' + (data.supportsDeleteOwn ? 'aktif' : 'perlu update')
                 : 'Terhubung ke Code.gs lama (v1). Disarankan upgrade ke Code.gs v2 agar aman.';
               document.getElementById('gasStatusText').textContent = infoMsg;
               state.settings.gasUrl = url; saveSettings(); refreshLiveQr();
@@ -5300,7 +5890,7 @@ function doPost(e) {
           }
           clearTimeout(state.clearAllTimer); state.clearAllArmed = false; btn.textContent = 'Hapus semua foto lokal';
           await dbClearPhotos();
-          document.getElementById('lastShotThumb').classList.remove('visible');
+          await updateLastShotPreview();
           showToast('Semua foto lokal dihapus.');
           loadAndRenderGallery(false);
         });
@@ -5338,12 +5928,7 @@ function doPost(e) {
         renderQuotaUI();
         wireEvents();
 
-        const locals = await dbGetAllPhotos();
-        if (locals.length > 0 && !state.developMode) {
-          locals.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          document.getElementById('lastShotImg').src = locals[0].dataUrl;
-          document.getElementById('lastShotThumb').classList.add('visible');
-        }
+        await updateLastShotPreview();
 
         await restoreAdminSession();
         await checkServerAndRegisterDevice();
@@ -5354,7 +5939,11 @@ function doPost(e) {
         startCamera();
       }
 
-      window.addEventListener('load', () => { boot(); });
+      if (document.readyState === 'complete') {
+        boot();
+      } else {
+        window.addEventListener('load', () => { boot(); });
+      }
     })();
   </script>
 </body>
