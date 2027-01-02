@@ -2035,7 +2035,6 @@
               <span class="row-label">Tekstur analog</span>
               <div class="fx-toggles-wrap">
                 <button id="btnFxDust" type="button" class="tool-toggle" aria-pressed="false">Debu &amp; goresan</button>
-                <button id="btnFxHd" type="button" class="tool-toggle" aria-pressed="true">HD jernih</button>
                 <button id="btnFxBokeh" type="button" class="tool-toggle" aria-pressed="false">Bokeh cahaya</button>
               </div>
             </div>
@@ -3174,7 +3173,7 @@ function doPost(e) {
       function loadEffects() {
         let saved = {};
         try { saved = safeParse(localStorage.getItem(LS_EFFECTS_KEY), {}); } catch (e) {}
-        return Object.assign({}, DEFAULT_EFFECTS, saved, { hd: true, softFocus: false });
+        return Object.assign({}, DEFAULT_EFFECTS, saved, { hd: true, softFocus: false, grain: 'off' });
       }
 
       const state = {
@@ -3917,7 +3916,7 @@ function doPost(e) {
         try {
           setCameraSyncBar('Meminta izin kamera...');
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.facingMode, width: { ideal: 3840 }, height: { ideal: 2160 } },
+            video: { facingMode: state.facingMode, width: { ideal: 2560 }, height: { ideal: 1920 } },
             audio: false
           });
           state.stream = stream;
@@ -3970,7 +3969,7 @@ function doPost(e) {
       }
 
       const STICKERS = [
-        ['none', 'Tanpa stiker'], ['track', '💗 Love ikut wajah'], ['love', '💕 Hujan cinta'], ['party', '🎉 Pesta'], ['bunga', '🌸 Bunga'],
+        ['none', 'Tanpa stiker'], ['track', '💗 Love ikut wajah'], ...['f_dog','f_cat','f_bunny','f_bear','f_panda','f_fox','f_mouse','f_pig','f_frog','f_flower','f_crown','f_halo','f_butterfly','f_heartglass','f_shades','f_blush','f_kumis','f_devil'].map((id) => [id, 'FACE']), ['love', '💕 Hujan cinta'], ['party', '🎉 Pesta'], ['bunga', '🌸 Bunga'],
         ['raja', '👑 Raja & Ratu'], ['kocak', '😎 Kocak'], ['hewan', '🐰 Gemas'], ['sah', '💍 SAH!']
       ];
 
@@ -4000,20 +3999,86 @@ function doPost(e) {
       }
 
       const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-      const track = { loading: null, face: null, hand: null, faces: [], hands: [], at: 0, last: 0, running: false };
+      const track = { loading: null, face: null, hand: null, faces: [], hands: [], at: 0, last: 0, cost: 0, running: false, small: document.createElement('canvas') };
 
+      const isTracked = (id) => id === 'track' || String(id).startsWith('f_');
+
+      /* Wajah dimuat dulu agar cepat tampil, tangan menyusul di belakang */
       function loadTracker() {
         if (!track.loading) track.loading = (async () => {
-          showToast('Menyiapkan pelacak wajah...');
           const mp = await import(MP_BASE + '/vision_bundle.mjs');
           const files = await mp.FilesetResolver.forVisionTasks(MP_BASE + '/wasm');
           const models = 'https://storage.googleapis.com/mediapipe-models/';
-          track.face = await mp.FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: models + 'face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' }, runningMode: 'VIDEO' });
-          track.hand = await mp.HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: models + 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task' }, runningMode: 'VIDEO', numHands: 4 });
-          showToast('Love siap! Coba pose finger heart.');
-        })().catch(() => { track.loading = null; showToast('Pelacak gagal dimuat. Cek internet lalu pilih lagi.'); });
+          const make = async (Task, path, extra) => {
+            const opts = (delegate) => Object.assign({ baseOptions: { modelAssetPath: models + path, delegate }, runningMode: 'VIDEO' }, extra);
+            try { return await Task.createFromOptions(files, opts('GPU')); }
+            catch (e) { return Task.createFromOptions(files, opts('CPU')); }
+          };
+          track.face = await make(mp.FaceDetector, 'face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite');
+          if (isTracked(state.effects.sticker)) showToast('Filter wajah siap!');
+          make(mp.HandLandmarker, 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', { numHands: 4 })
+            .then((hand) => { track.hand = hand; }).catch(() => {});
+        })().catch(() => { track.loading = null; if (isTracked(state.effects.sticker)) showToast('Filter wajah gagal dimuat. Cek internet.'); });
         return track.loading;
       }
+      setTimeout(loadTracker, 800);
+
+      /* Filter wajah: origin di antara kedua mata, e = jarak mata */
+      function shape(ctx, color, x, y, rx, ry, rot) {
+        ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); ctx.fill();
+      }
+      function poly(ctx, color, pts) {
+        ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.beginPath();
+        pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill();
+      }
+      const both = (fn) => { fn(-1); fn(1); };
+      function blush(c, e) { both((m) => shape(c, 'rgba(255,105,140,0.38)', m * e * 0.72, e * 0.55, e * 0.28, e * 0.17)); }
+      function whiskers(c, e, n) {
+        c.strokeStyle = '#fff'; c.lineWidth = e * 0.035; c.lineCap = 'round';
+        both((m) => [-1, 0, 1].forEach((i) => { c.beginPath(); c.moveTo(n.x + m * e * 0.35, n.y + i * e * 0.08); c.lineTo(n.x + m * e * 1.15, n.y + i * e * 0.26 - e * 0.04); c.stroke(); }));
+      }
+      function pointEars(c, e, outer, inner) {
+        both((m) => { poly(c, outer, [[m * e * 0.35, -e * 1.3], [m * e * 1.25, -e * 2.25], [m * e * 1.3, -e * 0.9]]);
+          poly(c, inner, [[m * e * 0.65, -e * 1.38], [m * e * 1.14, -e * 1.9], [m * e * 1.17, -e * 1.12]]); });
+      }
+      function roundEars(c, e, outer, inner) {
+        both((m) => { shape(c, outer, m * e * 1.05, -e * 1.5, e * 0.48, e * 0.48); shape(c, inner, m * e * 1.05, -e * 1.5, e * 0.25, e * 0.25); });
+      }
+      function nose(c, e, n, color) {
+        shape(c, color, n.x, n.y, e * 0.24, e * 0.17); shape(c, 'rgba(255,255,255,0.6)', n.x - e * 0.08, n.y - e * 0.06, e * 0.07, e * 0.04);
+      }
+      function flower(c, x, y, r, color) {
+        for (let i = 0; i < 5; i++) { const a = i * 1.2566; shape(c, color, x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, r * 0.55); }
+        shape(c, '#ffd43b', x, y, r * 0.36, r * 0.36);
+      }
+
+      const FACE_FX = {
+        f_dog: ['🐶 Anjing', (c, e, n, mo, t) => {
+          both((m) => { shape(c, '#8d5a34', m * e * 1.15, -e * 1.15, e * 0.38, e * 0.75, -m * 0.55); shape(c, '#d99a78', m * e * 1.15, -e * 1.05, e * 0.2, e * 0.48, -m * 0.55); });
+          shape(c, '#ff7d95', mo.x, mo.y + e * (0.38 + 0.05 * Math.sin(t * 7)), e * 0.25, e * 0.38); nose(c, e, n, '#2b1d18'); }],
+        f_cat: ['🐱 Kucing', (c, e, n) => { pointEars(c, e, '#3d3438', '#ff9db5'); nose(c, e * 0.65, n, '#ff7f9f'); whiskers(c, e, n); blush(c, e); }],
+        f_fox: ['🦊 Rubah', (c, e, n) => { pointEars(c, e, '#f4802d', '#fff1de'); nose(c, e * 0.8, n, '#2b1d18'); whiskers(c, e, n); }],
+        f_bunny: ['🐰 Kelinci', (c, e, n, mo, t) => {
+          both((m) => { const r = m * 0.18 + Math.sin(t * 2) * 0.03; shape(c, '#fff', m * e * 0.6, -e * 2.15, e * 0.3, e * 0.95, r); shape(c, '#ffb3c6', m * e * 0.6, -e * 2.1, e * 0.15, e * 0.7, r); });
+          nose(c, e * 0.65, n, '#ff7f9f'); whiskers(c, e, n); blush(c, e); }],
+        f_bear: ['🐻 Beruang', (c, e, n) => { roundEars(c, e, '#a9714b', '#e8bd96'); nose(c, e, n, '#3b251a'); blush(c, e); }],
+        f_panda: ['🐼 Panda', (c, e, n) => { roundEars(c, e, '#222', '#444'); nose(c, e * 0.85, n, '#222'); blush(c, e); }],
+        f_mouse: ['🐭 Tikus', (c, e, n) => { both((m) => { shape(c, '#b9b4bd', m * e * 1.25, -e * 1.5, e * 0.7, e * 0.7); shape(c, '#ffc2d1', m * e * 1.25, -e * 1.5, e * 0.48, e * 0.48); }); nose(c, e * 0.7, n, '#ff7f9f'); whiskers(c, e, n); }],
+        f_pig: ['🐷 Babi', (c, e, n) => { pointEars(c, e, '#ff9fb4', '#ff7795'); shape(c, '#ff9fb4', n.x, n.y, e * 0.38, e * 0.28); both((m) => shape(c, '#b8475f', n.x + m * e * 0.13, n.y, e * 0.07, e * 0.1)); blush(c, e); }],
+        f_frog: ['🐸 Katak', (c, e) => { both((m) => { shape(c, '#6cc24a', m * e * 0.65, -e * 1.6, e * 0.5, e * 0.5); shape(c, '#fff', m * e * 0.65, -e * 1.65, e * 0.32, e * 0.32); shape(c, '#222', m * e * 0.65, -e * 1.63, e * 0.16, e * 0.16); }); blush(c, e); }],
+        f_flower: ['🌸 Mahkota bunga', (c, e) => { [-3, -2, -1, 0, 1, 2, 3].forEach((i) => flower(c, i * e * 0.4, -e * 1.45 + i * i * e * 0.06, e * 0.28, i % 2 ? '#fff' : '#ff9ebb')); blush(c, e); }],
+        f_crown: ['👑 Mahkota', (c, e) => { poly(c, '#ffcc33', [[-e, -e * 1.35], [-e * 1.1, -e * 2.3], [-e * 0.5, -e * 1.85], [0, -e * 2.55], [e * 0.5, -e * 1.85], [e * 1.1, -e * 2.3], [e, -e * 1.35]]);
+          [-0.5, 0, 0.5].forEach((x) => shape(c, x ? '#4dabf7' : '#ff4d6d', x * e, -e * 1.6, e * 0.12, e * 0.12)); }],
+        f_halo: ['😇 Malaikat', (c, e, n, mo, t) => { c.strokeStyle = '#ffe066'; c.lineWidth = e * 0.16; 
+          c.beginPath(); c.ellipse(0, -e * (2 + 0.06 * Math.sin(t * 3)), e * 0.85, e * 0.24, 0, 0, Math.PI * 2); c.stroke(); blush(c, e); }],
+        f_devil: ['😈 Tanduk', (c, e) => { both((m) => poly(c, '#e03131', [[m * e * 0.45, -e * 1.3], [m * e * 1.2, -e * 2.15], [m * e * 0.98, -e * 1.2]])); }],
+        f_butterfly: ['🦋 Kupu-kupu', (c, e, n, mo, t) => { for (let i = 0; i < 5; i++) { const a = t * 0.8 + i * 1.2566, x = Math.cos(a) * e * 1.7, y = -e * 1.3 + Math.sin(a) * e * 0.55, w = e * 0.17 * (0.5 + Math.abs(Math.sin(t * 9 + i)));
+          both((m) => shape(c, i % 2 ? '#b197fc' : '#74c0fc', x + m * w, y, w, e * 0.22, m * 0.5)); } }],
+        f_heartglass: ['😍 Kacamata love', (c, e) => { c.fillStyle = '#fff'; c.fillRect(-e * 0.2, -e * 0.08, e * 0.4, e * 0.08); both((m) => heartShape(c, m * e * 0.52, 0, e * 0.42, '#ff3d6e', 0.88)); }],
+        f_shades: ['😎 Kacamata hitam', (c, e) => { c.fillStyle = '#111'; c.fillRect(-e * 1.15, -e * 0.22, e * 2.3, e * 0.1); both((m) => { shape(c, '#111', m * e * 0.52, 0, e * 0.44, e * 0.32); shape(c, 'rgba(255,255,255,0.4)', m * e * 0.52 - e * 0.15, -e * 0.1, e * 0.13, e * 0.05, -0.5); }); }],
+        f_kumis: ['🥸 Kumis', (c, e, n, mo) => { const y = (n.y + mo.y) / 2; both((m) => shape(c, '#2b1d18', n.x + m * e * 0.3, y, e * 0.38, e * 0.14, m * 0.25)); }],
+        f_blush: ['☺️ Pipi merona', (c, e, n, mo, t) => { blush(c, e); both((m) => heartShape(c, m * e * 0.95, e * 0.4, e * (0.12 + 0.02 * Math.sin(t * 5)), '#ff4d79', 0.9)); }]
+      };
 
       /* Titik-titik pose love, dalam koordinat sumber kamera */
       function findHearts(hands, vw, vh) {
@@ -4041,7 +4106,6 @@ function doPost(e) {
 
       function heartShape(ctx, x, y, r, color, alpha) {
         ctx.save(); ctx.translate(x, y); ctx.globalAlpha = alpha; ctx.fillStyle = color;
-        ctx.shadowColor = 'rgba(190, 30, 80, 0.35)'; ctx.shadowBlur = r * 0.4;
         ctx.beginPath(); ctx.moveTo(0, r * 0.9);
         ctx.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.8, -r * 1.25, 0, -r * 0.45);
         ctx.bezierCurveTo(r * 0.8, -r * 1.25, r * 1.5, -r * 0.1, 0, r * 0.9);
@@ -4050,12 +4114,23 @@ function doPost(e) {
 
       /* crop = [sx, sy, cw, ch] bagian sumber yang tampil; dipakai layar bidik dan hasil foto */
       function drawTracking(ctx, w, h, crop, mirror) {
-        if (state.effects.sticker !== 'track' || performance.now() - track.at > 800) return;
+        if (!isTracked(state.effects.sticker) || performance.now() - track.at > 800) return;
         const [sx, sy, cw, ch] = crop, k = w / cw, t = performance.now() / 1000;
         const X = (x) => mirror ? w - (x - sx) * k : (x - sx) * k;
         const Y = (y) => (y - sy) * k;
         const colors = ['#ff4d79', '#ff85a2', '#ff2e63'];
-        track.faces.forEach((b) => {
+        const fx = FACE_FX[state.effects.sticker];
+        if (fx) track.faces.forEach((b) => {
+          if (!b.keys || b.keys.length < 4) return;
+          const pt = (p) => ({ x: X(p.x), y: Y(p.y) });
+          const [l, r] = [pt(b.keys[0]), pt(b.keys[1])].sort((p1, p2) => p1.x - p2.x);
+          const mx = (l.x + r.x) / 2, my = (l.y + r.y) / 2, ang = Math.atan2(r.y - l.y, r.x - l.x), e = Math.hypot(r.x - l.x, r.y - l.y);
+          const local = (p) => { const q = pt(p), dx = q.x - mx, dy = q.y - my; return { x: dx * Math.cos(ang) + dy * Math.sin(ang), y: dy * Math.cos(ang) - dx * Math.sin(ang) }; };
+          ctx.save(); ctx.translate(mx, my); ctx.rotate(ang);
+          fx[1](ctx, e, local(b.keys[2]), local(b.keys[3]), t);
+          ctx.restore();
+        });
+        if (state.effects.sticker === 'track') track.faces.forEach((b) => {
           const fw = b.width * k, cx = X(b.originX + b.width / 2), top = Y(b.originY) - fw * 0.3;
           for (let i = 0; i < 5; i++) {
             const o = i - 2;
@@ -4074,20 +4149,38 @@ function doPost(e) {
       }
 
       function trackLoop() {
-        if (state.effects.sticker !== 'track') { track.running = false; return; }
+        if (!isTracked(state.effects.sticker)) { track.running = false; return; }
         requestAnimationFrame(trackLoop);
         const c = document.getElementById('stickerPreview');
         const src = state.usingDemo ? demoCanvas : videoEl;
         const vw = state.usingDemo ? demoCanvas.width : videoEl.videoWidth;
         const vh = state.usingDemo ? demoCanvas.height : videoEl.videoHeight;
-        if (!track.hand || !vw || !vh || !c.width || !c.height) return;
+        if (!track.face || !vw || !vh || !c.width || !c.height) return;
         const now = performance.now();
-        if (now - track.last > 80 && !state.isCapturing) {
+        if (now - track.last > Math.max(90, track.cost * 3) && !state.isCapturing) {
           track.last = now;
           try {
-            track.faces = track.face.detectForVideo(src, now).detections.map((x) => x.boundingBox);
-            track.hands = findHearts(track.hand.detectForVideo(src, now).landmarks, vw, vh);
+            // deteksi pada salinan kecil supaya ringan
+            const sm = track.small, z = Math.min(1, 480 / Math.max(vw, vh));
+            const sw = Math.round(vw * z), sh = Math.round(vh * z);
+            if (sm.width !== sw || sm.height !== sh) { sm.width = sw; sm.height = sh; }
+            sm.getContext('2d').drawImage(src, 0, 0, sw, sh);
+            const prev = track.faces;
+            track.faces = track.face.detectForVideo(sm, now).detections.map((x) => {
+              const bb = x.boundingBox;
+              const f = { originX: bb.originX / z, originY: bb.originY / z, width: bb.width / z, height: bb.height / z, keys: (x.keypoints || []).map((p) => ({ x: p.x * vw, y: p.y * vh })) };
+              // redam getaran dengan merata-ratakan posisi wajah yang sama
+              const o = prev.find((q) => Math.hypot(q.originX - f.originX, q.originY - f.originY) < f.width * 0.5);
+              if (o) {
+                ['originX', 'originY', 'width', 'height'].forEach((n) => { f[n] = o[n] * 0.35 + f[n] * 0.65; });
+                f.keys.forEach((p, i) => { if (o.keys[i]) { p.x = o.keys[i].x * 0.35 + p.x * 0.65; p.y = o.keys[i].y * 0.35 + p.y * 0.65; } });
+              }
+              return f;
+            });
+            track.tick = ((track.tick || 0) + 1) % 3;
+            if (track.hand && track.tick === 0) track.hands = findHearts(track.hand.detectForVideo(sm, now).landmarks, vw, vh);
             track.at = now;
+            track.cost = performance.now() - now;
           } catch (e) {}
         }
         if (state.isCapturing) track.at = now;
@@ -4102,7 +4195,7 @@ function doPost(e) {
         const type = state.effects.sticker;
         const strip = document.getElementById('stickerStrip');
         if (!strip.children.length) {
-          strip.innerHTML = STICKERS.map(([id, label]) => '<button type="button" class="filter-option" data-sticker="' + id + '">' + label + '</button>').join('');
+          strip.innerHTML = STICKERS.map(([id, label]) => '<button type="button" class="filter-option" data-sticker="' + id + '">' + (FACE_FX[id] ? FACE_FX[id][0] : label) + '</button>').join('');
           strip.addEventListener('click', (e) => {
             const b = e.target.closest('[data-sticker]');
             if (b) { state.effects.sticker = b.dataset.sticker; saveEffects(); syncEffectsUI(); }
@@ -4111,10 +4204,10 @@ function doPost(e) {
         }
         strip.querySelectorAll('[data-sticker]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sticker === type)));
         const c = document.getElementById('stickerPreview');
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = Math.min(1.5, window.devicePixelRatio || 1);
         c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr);
         drawSticker(c.getContext('2d'), c.width, c.height, type);
-        if (type === 'track') {
+        if (isTracked(type)) {
           loadTracker();
           if (!track.running) { track.running = true; requestAnimationFrame(trackLoop); }
         }
@@ -4196,7 +4289,6 @@ function doPost(e) {
         document.getElementById('btnFxTiltShift').setAttribute('aria-pressed', String(fx.tiltShift));
         document.getElementById('btnFxDust').setAttribute('aria-pressed', String(fx.dust));
 
-        document.getElementById('btnFxHd').setAttribute('aria-pressed', String(fx.hd));
         document.getElementById('btnFxBokeh').setAttribute('aria-pressed', String(fx.bokeh));
         document.getElementById('btnToggleFlash').setAttribute('aria-pressed', String(fx.flash));
         const flashLabel = document.getElementById('labelFlash');
@@ -4336,7 +4428,7 @@ function doPost(e) {
         if (opts && opts.mirrorX) { bCtx.translate(tw, 0); bCtx.scale(-1, 1); }
         bCtx.drawImage(source, sx, sy, cw, ch, 0, 0, tw, th);
         bCtx.restore();
-        if (fx.hd) { smoothSkin(baseCanvas, bCtx, k); enhanceHd(bCtx, tw, th); }
+        smoothSkin(baseCanvas, bCtx, k); enhanceHd(bCtx, tw, th);
 
         const work = document.createElement('canvas');
         work.width = tw; work.height = th;
@@ -5888,7 +5980,7 @@ function doPost(e) {
           document.getElementById(btnId).addEventListener('click', () => { state.effects[key] = !state.effects[key]; saveEffects(); syncEffectsUI(); });
         };
         bindBool('btnFxAberration', 'aberration'); bindBool('btnFxSoftFocus', 'softFocus');
-        bindBool('btnFxTiltShift', 'tiltShift'); bindBool('btnFxDust', 'dust'); bindBool('btnFxHd', 'hd'); bindBool('btnFxBokeh', 'bokeh');
+        bindBool('btnFxTiltShift', 'tiltShift'); bindBool('btnFxDust', 'dust'); bindBool('btnFxBokeh', 'bokeh');
 
         document.getElementById('filterGalleryFilm').addEventListener('change', () => loadAndRenderGallery(false));
         document.getElementById('filterGallerySource').addEventListener('change', () => loadAndRenderGallery(false));
