@@ -4052,19 +4052,42 @@ function doPost(e) {
       }
       const both = (fn) => { fn(-1); fn(1); };
       function blush(c, e) { both((m) => shape(c, 'rgba(255,105,140,0.38)', m * e * 0.72, e * 0.55, e * 0.28, e * 0.17)); }
+      function mirrored(c, m, fn) { c.save(); c.scale(m, 1); fn(); c.restore(); }
+      /* Bentuk kurva ditulis dalam satuan jarak mata (e); (cx, cy) pusat gradasi */
+      function curve(c, color, e, d, cx, cy) {
+        const path = new Path2D(); path.addPath(new Path2D(d), new DOMMatrix().scale(e));
+        const g = c.createRadialGradient((cx - 0.15) * e, (cy - 0.25) * e, 0, cx * e, cy * e, e * 1.1);
+        g.addColorStop(0, tone(color, 0.28)); g.addColorStop(0.55, color); g.addColorStop(1, tone(color, -0.24));
+        c.fillStyle = g; c.fill(path);
+        c.strokeStyle = 'rgba(55,28,25,0.28)'; c.lineWidth = e * 0.022; c.lineJoin = 'round'; c.stroke(path);
+      }
+      function line(c, color, width, p) {
+        c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(p[0][0], p[0][1]); c.quadraticCurveTo(p[1][0], p[1][1], p[2][0], p[2][1]); c.stroke();
+      }
       function whiskers(c, e, n) {
-        c.strokeStyle = '#fff'; c.lineWidth = e * 0.035; c.lineCap = 'round';
-        both((m) => [-1, 0, 1].forEach((i) => { c.beginPath(); c.moveTo(n.x + m * e * 0.35, n.y + i * e * 0.08); c.lineTo(n.x + m * e * 1.15, n.y + i * e * 0.26 - e * 0.04); c.stroke(); }));
+        both((m) => [-1, 0, 1].forEach((i) => line(c, 'rgba(255,255,255,0.92)', e * 0.022,
+          [[n.x + m * e * 0.35, n.y + i * e * 0.07 + e * 0.08], [n.x + m * e * 0.8, n.y + i * e * 0.15 - e * 0.06], [n.x + m * e * 1.3, n.y + i * e * 0.27]])));
       }
-      function pointEars(c, e, outer, inner) {
-        both((m) => { poly(c, outer, [[m * e * 0.35, -e * 1.3], [m * e * 1.25, -e * 2.25], [m * e * 1.3, -e * 0.9]]);
-          poly(c, inner, [[m * e * 0.65, -e * 1.38], [m * e * 1.14, -e * 1.9], [m * e * 1.17, -e * 1.12]]); });
+      /* Telinga runcing melengkung dengan helai bulu di dalamnya */
+      function furEars(c, e, outer, inner) {
+        both((m) => mirrored(c, m, () => {
+          curve(c, outer, e, 'M.32 -1.32 C.55 -1.9 .95 -2.3 1.32 -2.42 C1.46 -2 1.48 -1.4 1.25 -.9 C1 -1.18 .68 -1.32 .32 -1.32Z', 1, -1.6);
+          curve(c, inner, e, 'M.62 -1.4 C.8 -1.75 1.02 -2 1.23 -2.12 C1.3 -1.82 1.3 -1.48 1.17 -1.2 C1.02 -1.32 .84 -1.4 .62 -1.4Z', 1, -1.6);
+          [0, 1, 2].forEach((i) => line(c, 'rgba(255,255,255,0.75)', e * 0.025, [[e * (0.72 + i * 0.14), -e * (1.36 - i * 0.05)], [e * (0.82 + i * 0.14), -e * 1.52], [e * (0.98 + i * 0.1), -e * (1.66 + i * 0.04)]]));
+        }));
       }
-      function roundEars(c, e, outer, inner) {
-        both((m) => { shape(c, outer, m * e * 1.05, -e * 1.5, e * 0.48, e * 0.48); shape(c, inner, m * e * 1.05, -e * 1.5, e * 0.25, e * 0.25); });
+      function roundEars(c, e, outer, inner, r) {
+        both((m) => { shape(c, outer, m * e * 1.08, -e * 1.5, e * r, e * r); shape(c, inner, m * e * 1.06, -e * 1.46, e * r * 0.6, e * r * 0.6, 0); });
       }
-      function nose(c, e, n, color) {
-        shape(c, color, n.x, n.y, e * 0.24, e * 0.17); shape(c, 'rgba(255,255,255,0.6)', n.x - e * 0.08, n.y - e * 0.06, e * 0.07, e * 0.04);
+      /* Hidung segitiga membulat dengan kilap dan garis mulut */
+      function snout(c, e, n, color, size) {
+        const u = e * size;
+        c.save(); c.translate(n.x, n.y);
+        curve(c, color, u, 'M-.28 -.08 C-.24 -.24 .24 -.24 .28 -.08 C.28 .06 .1 .19 0 .2 C-.1 .19 -.28 .06 -.28 -.08Z', 0, 0);
+        shape(c, 'rgba(255,255,255,0.8)', -u * 0.09, -u * 0.1, u * 0.09, u * 0.05);
+        both((m) => line(c, 'rgba(60,30,30,0.55)', e * 0.025, [[0, u * 0.2], [m * u * 0.05, u * 0.36], [m * u * 0.22, u * 0.33]]));
+        c.restore();
       }
       function flower(c, x, y, r, color) {
         for (let i = 0; i < 5; i++) { const a = i * 1.2566; shape(c, color, x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.55, r * 0.55); }
@@ -4113,18 +4136,40 @@ function doPost(e) {
 
       const FACE_FX = {
         f_dog: ['🐶 Anjing', (c, e, n, mo, t) => {
-          both((m) => { shape(c, '#8d5a34', m * e * 1.15, -e * 1.15, e * 0.38, e * 0.75, -m * 0.55); shape(c, '#d99a78', m * e * 1.15, -e * 1.05, e * 0.2, e * 0.48, -m * 0.55); });
-          shape(c, '#ff7d95', mo.x, mo.y + e * (0.38 + 0.05 * Math.sin(t * 7)), e * 0.25, e * 0.38); nose(c, e, n, '#2b1d18'); }],
-        f_cat: ['🐱 Kucing', (c, e, n) => { pointEars(c, e, '#3d3438', '#ff9db5'); nose(c, e * 0.65, n, '#ff7f9f'); whiskers(c, e, n); blush(c, e); }],
-        f_fox: ['🦊 Rubah', (c, e, n) => { pointEars(c, e, '#f4802d', '#fff1de'); nose(c, e * 0.8, n, '#2b1d18'); whiskers(c, e, n); }],
+          both((m) => mirrored(c, m, () => {
+            curve(c, '#9a6238', e, 'M.5 -1.55 C1 -2.05 1.75 -1.6 1.72 -.75 C1.7 -.15 1.4 .02 1.18 -.28 C1 -.75 .85 -1.2 .5 -1.55Z', 1.2, -1);
+            curve(c, '#d8a17c', e, 'M.9 -1.5 C1.35 -1.65 1.55 -1.15 1.52 -.7 C1.5 -.35 1.32 -.3 1.22 -.55 C1.12 -.95 1.05 -1.25 .9 -1.5Z', 1.25, -1);
+          }));
+          const y = mo.y + e * 0.05, d = e * (0.06 * Math.sin(t * 7));
+          c.save(); c.translate(mo.x, y);
+          curve(c, '#ff7b93', e, 'M-.27 0 C-.3 .35 -.28 .68 0 .7 C.28 .68 .3 .35 .27 0Z', 0, 0.3 + d / e);
+          line(c, 'rgba(170,40,70,0.5)', e * 0.03, [[0, e * 0.08], [0, e * 0.35], [0, e * 0.5 + d]]);
+          c.restore();
+          snout(c, e, n, '#2f201b', 1.15);
+        }],
+        f_cat: ['🐱 Kucing', (c, e, n) => { furEars(c, e, '#4a3f46', '#ffa9bd'); snout(c, e, n, '#f27894', 0.6); whiskers(c, e, n); blush(c, e); }],
+        f_fox: ['🦊 Rubah', (c, e, n) => { furEars(c, e, '#ee7a2b', '#fff0dc'); snout(c, e, n, '#2f201b', 0.75); whiskers(c, e, n); }],
         f_bunny: ['🐰 Kelinci', (c, e, n, mo, t) => {
-          both((m) => { const r = m * 0.18 + Math.sin(t * 2) * 0.03; shape(c, '#fff', m * e * 0.6, -e * 2.15, e * 0.3, e * 0.95, r); shape(c, '#ffb3c6', m * e * 0.6, -e * 2.1, e * 0.15, e * 0.7, r); });
-          nose(c, e * 0.65, n, '#ff7f9f'); whiskers(c, e, n); blush(c, e); }],
-        f_bear: ['🐻 Beruang', (c, e, n) => { roundEars(c, e, '#a9714b', '#e8bd96'); nose(c, e, n, '#3b251a'); blush(c, e); }],
-        f_panda: ['🐼 Panda', (c, e, n) => { roundEars(c, e, '#222', '#444'); nose(c, e * 0.85, n, '#222'); blush(c, e); }],
-        f_mouse: ['🐭 Tikus', (c, e, n) => { both((m) => { shape(c, '#b9b4bd', m * e * 1.25, -e * 1.5, e * 0.7, e * 0.7); shape(c, '#ffc2d1', m * e * 1.25, -e * 1.5, e * 0.48, e * 0.48); }); nose(c, e * 0.7, n, '#ff7f9f'); whiskers(c, e, n); }],
-        f_pig: ['🐷 Babi', (c, e, n) => { pointEars(c, e, '#ff9fb4', '#ff7795'); shape(c, '#ff9fb4', n.x, n.y, e * 0.38, e * 0.28); both((m) => shape(c, '#b8475f', n.x + m * e * 0.13, n.y, e * 0.07, e * 0.1)); blush(c, e); }],
-        f_frog: ['🐸 Katak', (c, e) => { both((m) => { shape(c, '#6cc24a', m * e * 0.65, -e * 1.6, e * 0.5, e * 0.5); shape(c, '#fff', m * e * 0.65, -e * 1.65, e * 0.32, e * 0.32); shape(c, '#222', m * e * 0.65, -e * 1.63, e * 0.16, e * 0.16); }); blush(c, e); }],
+          both((m) => mirrored(c, m, () => {
+            c.rotate(Math.sin(t * 2) * 0.025);
+            curve(c, '#f7f1ee', e, 'M.22 -1.4 C0 -2.1 .25 -3.15 .65 -3.15 C1.1 -3.1 1.05 -2 .82 -1.38 C.65 -1.22 .38 -1.22 .22 -1.4Z', 0.6, -2.2);
+            curve(c, '#ffb7c8', e, 'M.4 -1.52 C.25 -2.1 .42 -2.9 .65 -2.92 C.88 -2.85 .84 -2.05 .68 -1.52 C.6 -1.42 .48 -1.42 .4 -1.52Z', 0.6, -2.2);
+          }));
+          snout(c, e, n, '#f27894', 0.6); whiskers(c, e, n); blush(c, e); }],
+        f_bear: ['🐻 Beruang', (c, e, n) => { roundEars(c, e, '#a5704a', '#e6ba94', 0.46); snout(c, e, n, '#3b251a', 0.95); blush(c, e); }],
+        f_panda: ['🐼 Panda', (c, e, n) => { roundEars(c, e, '#2b282b', '#55505a', 0.48); snout(c, e, n, '#242024', 0.85); blush(c, e); }],
+        f_mouse: ['🐭 Tikus', (c, e, n) => { roundEars(c, e, '#aca6b2', '#ffc4d3', 0.66); snout(c, e, n, '#f27894', 0.6); whiskers(c, e, n); }],
+        f_pig: ['🐷 Babi', (c, e, n) => {
+          both((m) => mirrored(c, m, () => {
+            curve(c, '#ff9fb4', e, 'M.45 -1.35 C.6 -1.9 1.05 -2.15 1.4 -2.05 C1.5 -1.65 1.35 -1.2 1.05 -.95 C.9 -1.2 .7 -1.3 .45 -1.35Z', 1, -1.5);
+            curve(c, '#f47993', e, 'M.75 -1.4 C.88 -1.72 1.08 -1.86 1.27 -1.86 C1.28 -1.6 1.2 -1.38 1.06 -1.22 C.98 -1.33 .88 -1.38 .75 -1.4Z', 1, -1.5);
+          }));
+          shape(c, '#ffa3b8', n.x, n.y, e * 0.37, e * 0.27);
+          both((m) => shape(c, '#b94a62', n.x + m * e * 0.13, n.y, e * 0.065, e * 0.11, m * 0.15)); blush(c, e); }],
+        f_frog: ['🐸 Katak', (c, e) => { both((m) => {
+            shape(c, '#6abf4b', m * e * 0.62, -e * 1.6, e * 0.5, e * 0.48); shape(c, '#fdfdf6', m * e * 0.62, -e * 1.65, e * 0.33, e * 0.33);
+            shape(c, '#26321f', m * e * 0.62, -e * 1.63, e * 0.18, e * 0.2); shape(c, '#ffffff', m * e * 0.62 - e * 0.06, -e * 1.71, e * 0.065, e * 0.065);
+          }); blush(c, e); }],
         f_flower: ['🌸 Mahkota bunga', (c, e) => { [-3, -2, -1, 0, 1, 2, 3].forEach((i) => flower(c, i * e * 0.4, -e * 1.45 + i * i * e * 0.06, e * 0.28, i % 2 ? '#fff' : '#ff9ebb')); blush(c, e); }],
         f_crown: ['👑 Mahkota', (c, e) => { poly(c, '#ffcc33', [[-e, -e * 1.35], [-e * 1.1, -e * 2.3], [-e * 0.5, -e * 1.85], [0, -e * 2.55], [e * 0.5, -e * 1.85], [e * 1.1, -e * 2.3], [e, -e * 1.35]]);
           [-0.5, 0, 0.5].forEach((x) => shape(c, x ? '#4dabf7' : '#ff4d6d', x * e, -e * 1.6, e * 0.12, e * 0.12)); }],
@@ -4151,7 +4196,14 @@ function doPost(e) {
             c.bezierCurveTo(x + w, e * 0.5, x - w, e * 0.5, x - w, top + e * 0.06); c.closePath();
           });
         }],
-        f_kumis: ['🥸 Kumis', (c, e, n, mo) => { const y = (n.y + mo.y) / 2; both((m) => shape(c, '#2b1d18', n.x + m * e * 0.3, y, e * 0.38, e * 0.14, m * 0.25)); }],
+        f_kumis: ['🥸 Kumis', (c, e, n, mo) => {
+          c.save(); c.translate(n.x, n.y + (mo.y - n.y) * 0.5);
+          both((m) => mirrored(c, m, () => {
+            curve(c, '#33221c', e, 'M0 -.1 C.2 -.24 .48 -.16 .62 -.02 C.74 .1 .9 .08 .98 -.1 C1.02 .18 .78 .32 .52 .22 C.32 .14 .16 .08 0 .12Z', 0.4, 0);
+            [0.02, 0.08].forEach((dy) => line(c, 'rgba(160,120,95,0.45)', e * 0.018, [[e * 0.06, e * (dy - 0.06)], [e * 0.4, e * (dy - 0.07)], [e * 0.72, e * (dy + 0.1)]]));
+          }));
+          c.restore();
+        }],
         f_blush: ['☺️ Pipi merona', (c, e, n, mo, t) => { blush(c, e); both((m) => heartShape(c, m * e * 0.95, e * 0.4, e * (0.12 + 0.02 * Math.sin(t * 5)), '#ff4d79', 0.9)); }]
       };
 
