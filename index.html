@@ -1955,15 +1955,6 @@
           </div>
 
           <div id="fxPanelLensa" class="fx-panel active" role="tabpanel" aria-labelledby="fxTabLensa">
-            <div class="field-group">
-              <div class="fx-row">
-                <label for="sliderIntensity" class="row-label">Intensitas warna film</label>
-                <span id="valIntensity" class="fx-slider-val">100%</span>
-              </div>
-              <div class="fx-slider-wrap">
-                <input id="sliderIntensity" type="range" min="0" max="100" value="100" class="fx-slider">
-              </div>
-            </div>
 
             <div class="fx-row">
               <span class="row-label">Vignette</span>
@@ -3173,7 +3164,7 @@ function doPost(e) {
       function loadEffects() {
         let saved = {};
         try { saved = safeParse(localStorage.getItem(LS_EFFECTS_KEY), {}); } catch (e) {}
-        return Object.assign({}, DEFAULT_EFFECTS, saved, { hd: true, softFocus: false, grain: 'off' });
+        return Object.assign({}, DEFAULT_EFFECTS, saved, { hd: true, softFocus: false, grain: 'off', intensity: 100 });
       }
 
       const state = {
@@ -4024,12 +4015,40 @@ function doPost(e) {
       setTimeout(loadTracker, 800);
 
       /* Filter wajah: origin di antara kedua mata, e = jarak mata */
+      function tone(hex, amt) {
+        let h = hex.slice(1); if (h.length === 3) h = h.replace(/./g, '$&$&');
+        const to = amt > 0 ? 255 : 0, a = Math.abs(amt);
+        return 'rgb(' + [0, 2, 4].map((i) => { const v = parseInt(h.substr(i, 2), 16); return Math.round(v + (to - v) * a); }).join(',') + ')';
+      }
+      function paint(ctx, color, x, y, r) {
+        const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.05, x, y, r * 1.15);
+        g.addColorStop(0, tone(color, 0.3)); g.addColorStop(0.55, color); g.addColorStop(1, tone(color, -0.18));
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = 'rgba(60,30,30,0.22)'; ctx.lineWidth = Math.max(1, r * 0.035); ctx.stroke();
+      }
       function shape(ctx, color, x, y, rx, ry, rot) {
-        ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+        if (color.charAt(0) === '#') { paint(ctx, color, x, y, Math.max(rx, ry)); return; }
+        // warna transparan dibuat memudar di tepi (rona pipi)
+        const m = color.match(/[\d.]+/g);
+        ctx.save(); ctx.clip(); ctx.translate(x, y); ctx.scale(rx, ry);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, color); g.addColorStop(1, 'rgba(' + m.slice(0, 3).join(',') + ',0)');
+        ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
       }
       function poly(ctx, color, pts) {
-        ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineJoin = 'round'; ctx.beginPath();
-        pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill();
+        const mid = (i) => { const p = pts[i % pts.length], q = pts[(i + 1) % pts.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+        const cx = pts.reduce((t, p) => t + p[0], 0) / pts.length, cy = pts.reduce((t, p) => t + p[1], 0) / pts.length;
+        const r = Math.max(...pts.map((p) => Math.hypot(p[0] - cx, p[1] - cy)));
+        ctx.beginPath(); ctx.moveTo(...mid(0));
+        // sudut dibulatkan
+        for (let i = 1; i <= pts.length; i++) {
+          const p = pts[i % pts.length], m = mid(i), s0 = mid(i - 1);
+          ctx.lineTo(s0[0] + (p[0] - s0[0]) * 0.65, s0[1] + (p[1] - s0[1]) * 0.65);
+          ctx.quadraticCurveTo(p[0], p[1], p[0] + (m[0] - p[0]) * 0.35, p[1] + (m[1] - p[1]) * 0.35);
+          ctx.lineTo(...m);
+        }
+        ctx.closePath(); paint(ctx, color, cx, cy, r);
       }
       const both = (fn) => { fn(-1); fn(1); };
       function blush(c, e) { both((m) => shape(c, 'rgba(255,105,140,0.38)', m * e * 0.72, e * 0.55, e * 0.28, e * 0.17)); }
@@ -4109,7 +4128,8 @@ function doPost(e) {
         ctx.beginPath(); ctx.moveTo(0, r * 0.9);
         ctx.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.8, -r * 1.25, 0, -r * 0.45);
         ctx.bezierCurveTo(r * 0.8, -r * 1.25, r * 1.5, -r * 0.1, 0, r * 0.9);
-        ctx.fill(); ctx.restore();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(-r * 0.5, -r * 0.45, r * 0.22, r * 0.13, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
 
       /* crop = [sx, sy, cw, ch] bagian sumber yang tampil; dipakai layar bidik dan hasil foto */
@@ -5934,7 +5954,6 @@ function doPost(e) {
         document.getElementById('btnRandomFx').addEventListener('click', () => {
           const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
           state.effects.film = pick(FILM_STOCKS).id;
-          state.effects.intensity = 70 + Math.floor(Math.random() * 31);
           state.effects.vignette = pick(['off', 'soft', 'dark']);
           state.effects.halation = pick(['off', 'soft', 'strong']);
           state.effects.grain = pick(['fine', 'heavy']);
@@ -5963,10 +5982,6 @@ function doPost(e) {
         };
         document.getElementById('fxTabLensa').addEventListener('click', () => setFxTab('lensa'));
         document.getElementById('fxTabTekstur').addEventListener('click', () => setFxTab('tekstur'));
-
-        document.getElementById('sliderIntensity').addEventListener('input', (e) => {
-          state.effects.intensity = Number(e.target.value); saveEffects(); syncEffectsUI();
-        });
         const bindSeg = (containerId, key) => {
           document.querySelectorAll('#' + containerId + ' .seg-btn').forEach((btn) => {
             btn.addEventListener('click', () => { state.effects[key] = btn.dataset.val; saveEffects(); syncEffectsUI(); });
